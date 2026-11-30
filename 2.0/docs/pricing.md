@@ -34,6 +34,7 @@ Designed for small teams and production workloads. Limits can be increased with 
 Team includes everything in Developer, plus production-focused features such as:
 
 - custom domains
+- [uptime checks](apps/uptime-checks.md) for 10 custom domains, with more as an [addon](#uptime-checks)
 - auto-renewed SSL certificates
 - uploaded custom TLS certificates
 - autoscaling tools
@@ -46,7 +47,6 @@ Team includes everything in Developer, plus production-focused features such as:
 - [vulnerability scanning](apps/vulnerability-scanning.md) of deployed build images
 - [preview environments](apps/preview-environments.md) for pull requests
 - best-effort support
-- $30 of Wodby Cloud usage per month
 - 10M free [AI credits](#ai-credits) tokens in total for Wodby Agent, granted once
 
 The Team plan has a $48 minimum for each monthly billing cycle. It includes up to 24 billable
@@ -91,7 +91,7 @@ Addons let you extend included limits and pay for extra usage when needed.
 From `Organization > Billing > Usage`, organization owners on paid subscriptions can set optional spending limits for:
 
 - the main app-service plan usage
-- individual addons such as Wodby CI minutes, registry storage, Wodby Blob Storage, and Wodby Cloud usage
+- individual addons such as Wodby CI minutes, registry storage, Wodby Blob Storage, uptime checks, and Wodby Cloud usage
 - additional [AI credits](#ai-credits) usage
 
 In practice:
@@ -122,7 +122,7 @@ Invoices are in the Stripe customer portal.
 
 When you downgrade a paid subscription, the downgrade is scheduled for the end of the current billing cycle. The existing paid billing period continues for billing and existing resource usage until the current period ends, and the organization moves to the free Developer plan after that.
 
-Usage-based charges can still accrue until the end of the billing cycle. The final invoice can include addon usage and Wodby Cloud usage above the included amounts for the period.
+Usage-based charges can still accrue until the end of the billing cycle. The final invoice can include addon usage above the included amounts and Wodby Cloud usage for the period.
 
 After a downgrade is scheduled:
 
@@ -133,7 +133,7 @@ After a downgrade is scheduled:
 
 To schedule a downgrade, the organization must already fit the Developer plan limits and must not depend on paid-only
 features. Private App Access is a paid feature, so remove it from every app environment under **Apps > your app > your
-environment > Settings > Access** before scheduling a downgrade. The downgrade error identifies each affected app and
+environment > Endpoints > Private App Access** before scheduling a downgrade. The downgrade error identifies each affected app and
 environment.
 
 App environment pausing is also a paid feature, so no environment can be `Pausing` or `Paused` when a downgrade is
@@ -180,8 +180,8 @@ converts it to GiB, and rounds a non-whole value up to the next whole unit for b
 billing quantity of 6 GiB, of which 1 GiB is above the included amount.
 
 When the stored quantity changes, the storage charge is prorated for the portion of the billing cycle during which each
-quantity applied. Deleting images can therefore reduce the remaining storage charge after the next usage
-synchronization; it does not retroactively remove storage already used earlier in the cycle.
+quantity applied. Deleting images can therefore reduce the remaining storage charge; it does not retroactively remove
+storage already used earlier in the cycle.
 
 When you delete your app environment, we automatically delete all images associated with it.
 
@@ -192,17 +192,27 @@ You can selectively void older build images to clean up docker images while keep
 [Wodby Blob Storage](providers/wodby-blob-storage.md) is the built-in destination for backup archives. It costs $0.05
 per stored GB and has no included free storage. Data transfer is not billed.
 
-Usage reflects the organization's current completed backup data stored by Wodby. Removing backup objects reduces the
-quantity after cleanup and the next usage synchronization; it does not retroactively remove storage billed earlier in
-the cycle.
+Usage reflects the organization's completed backup data currently stored in Wodby Blob Storage. Removing backups
+reduces the remaining storage charge; it does not retroactively remove storage billed earlier in the cycle.
+
+### Uptime checks
+
+[Uptime checks](apps/uptime-checks.md) for 10 custom domains are included in paid plans. Each extra domain with its
+check switched on costs $1 a month and appears as `Uptime checks` on the billing page and invoices.
+
+New domains are switched on automatically only within the included 10. You switch on extra domains yourself. If
+switching on another check would exceed the uptime checks spending limit, Wodby refuses it.
+
+Charges are prorated: an extra domain switched on mid-month costs only for the rest of the month, and switching it
+off credits the unused part on your next invoice.
 
 ### Wodby Cloud usage
 
 Wodby Cloud is billed in dollars as Wodby Cloud usage.
 
-Compute usage is based on the selected machine type, node count, provisioned persistent storage, and cluster infrastructure during the billing period. Scalable Wodby Cloud clusters incur an additional cluster fee.
+Compute usage is based on the selected machine type, node count, provisioned persistent storage, and cluster infrastructure during the billing period. Each persistent Wodby Cloud cluster also has a cluster fee.
 
-Paid plans include $30 of Wodby Cloud usage per month.
+Paid plans don't include Wodby Cloud usage. All of it is billed.
 
 ### AI credits
 

@@ -2,11 +2,11 @@
 description: Scale app services in Wodby by changing replica counts manually, adding autoscaling rules, or adjusting CPU and memory with vertical scaling.
 ---
 
-# Application Scalability
+# Application scalability
 
 Before you scale an app, make sure the underlying [Kubernetes cluster](../clusters/index.md) can scale with it.
 
-[Managed Kubernetes clusters](../clusters/managed.md) give you the most flexibility because they can scale worker nodes dynamically through a cluster autoscaler. With [K3S](../clusters/k3s.md), app scaling is limited by the number of servers you connect to the cluster.
+[Managed Kubernetes clusters](../clusters/managed.md) give you the most flexibility because they can scale worker nodes dynamically through a cluster autoscaler. With [K3s](../clusters/k3s.md), app scaling is limited by the K3s server and the [worker nodes](../clusters/k3s.md#worker-nodes) you add to the cluster.
 
 ## Manual scaling
 
@@ -46,8 +46,7 @@ for the main container in the service manifest. Each value it sets replaces only
 and stack and app service values still apply on top.
 
 Every container requests at least 10m CPU and 16 MiB of memory, even when nothing sets a request, but never more than
-its limit. Without a request, Kubernetes would reserve the whole limit for a container that sets only a limit, or
-reserve nothing at all.
+its limit.
 
 Kubernetes doesn't allow a request above its limit. If a value you set and a default would end up that way, your value
 wins: a default request is lowered to your limit, and a default limit is raised to your request.
@@ -106,8 +105,8 @@ See the
 
 #### Clearing resources when creating an app
 
-When you create an app, the icons under `TOTAL` in the services table reset all services to the stack's defaults or
-clear their resources. You can also clear the values of one service in its resources dialog.
+When you create an app, the icons in the `TOTAL` row of the services table reset all services to the stack's defaults,
+including their replicas, or clear their resources. You can also clear the values of one service in its resources dialog.
 
 A cleared service reserves nothing and has no limit. It is the first to suffer when a node runs short of memory or CPU.
 Clearing all services also turns off their autoscaling, because autoscaling needs a CPU request.
@@ -115,7 +114,9 @@ Clearing all services also turns off their autoscaling, because autoscaling need
 ### Cluster capacity
 
 When you create an app or an app environment on an existing cluster, Wodby adds up the resource requests of its enabled
-services and compares them with what the cluster can offer: the capacity free now, plus any nodes it can still add.
+services, counting every container and replica, and compares them with what the cluster can offer: the capacity free
+now, plus any nodes it can still add. When you create an app, the `TOTAL` row of the services table shows the same
+requests. A development workspace also counts its workspace container.
 
 - **It can't fit:** Wodby refuses to create the environment and shows both amounts. This also applies when one replica
   of a service is larger than a node. Lower the resources, choose a larger cluster, or
