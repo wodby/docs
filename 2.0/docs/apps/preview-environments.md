@@ -29,7 +29,7 @@ work with GitHub, GitLab, and Bitbucket. This page says pull request for what Gi
       [GitLab](../providers/gitlab.md#preview-environments).
     - Bitbucket: the `Admin` permission on the repository. See
       [Bitbucket](../providers/bitbucket.md#preview-environments).
-- The base environment must not use [Private App Access](access.md). Environments with `Public` or `Basic Auth`
+- The base environment must not use [Private App Access](access.md). Environments with `Public` or `Basic auth`
   access are supported.
 - Database services of the base environment must run as containers in the environment. Environments that use an
   existing database server are not supported yet.
@@ -77,7 +77,7 @@ Other preview settings, such as `Concurrent previews` or `Idle expiry (days)`, n
 | `Draft pull requests` | Whether draft pull requests get previews. Disabled by default; a preview is created when the draft is marked ready for review. |
 | `Concurrent previews` | The maximum number of preview environments the app keeps at the same time, up to 50. Pull requests beyond the limit are skipped until a preview is deleted. The default is 5. |
 | `Idle expiry (days)` | Deletes a preview whose pull request had no activity for this many days. The default is 7 and the maximum is 90; `0` disables idle expiry. |
-| `Basic Auth` | Protects every preview with basic auth. Enabled by default. All previews of the app share one generated password. See [Basic auth](#basic-auth). |
+| `Basic auth` | Protects every preview with basic auth. Enabled by default. All previews of the app share one generated password. See [Basic auth](#basic-auth). |
 | `Seed data` | Base environment services that support both imports and backups. Select a service to restore a fresh backup of it into every new preview, and choose the import and backup when the service offers more than one. |
 
 Seeding a service requires a [backup preset](backups.md) for the chosen backup in the base environment. Services
@@ -114,7 +114,7 @@ Each preview is created from the base environment at the moment the pull request
   restored during the preview's first deployment, so a large database delays the first successful deployment.
 - Custom domains, TLS certificates, and Private App Access are not copied. The preview is reached through its
   generated technical domain.
-- Service basic auth entries and exemptions are copied with their passwords. With `Basic Auth` enabled, the shared
+- Service basic auth entries and exemptions are copied with their passwords. With `Basic auth` enabled, the shared
   preview password replaces the base environment's environment-wide entry. With it disabled, that entry is copied as it
   is. Entries and exemptions for a single domain are not copied.
 
@@ -145,7 +145,7 @@ new one.
 
 ## Basic auth
 
-With `Basic Auth` enabled, every preview asks visitors for a username and password. All previews of the app share one
+With `Basic auth` enabled, every preview asks visitors for a username and password. All previews of the app share one
 password, which Wodby generates when previews are enabled, so reviewers learn it once. The username is `wodby`.
 
 On `Apps > [App] > Settings > Preview environments` you can:
@@ -155,8 +155,8 @@ On `Apps > [App] > Settings > Preview environments` you can:
   [secret reveal confirmation](../user/security.md#secret-reveal-confirmation). Each reveal is recorded as a task.
 - regenerate the password. Every existing preview switches to the new password, and reviewers need the new one.
 
-These actions are available while `Basic Auth` is enabled. Services with their own basic auth entry keep their own
-password in previews. Turning `Basic Auth` on or off applies to previews created afterwards; existing previews keep their
+These actions are available while `Basic auth` is enabled. Services with their own basic auth entry keep their own
+password in previews. Turning `Basic auth` on or off applies to previews created afterwards; existing previews keep their
 current protection until they are deleted.
 
 ## Creating a preview manually

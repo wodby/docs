@@ -68,6 +68,8 @@ There are 6 steps of creating a new application:
   - set the number of [replicas](services.md#replicas) for each service. Each service starts with its stack's replica
     count. Services that don't support horizontal scaling run at most one replica, and a service with autoscaling
     starts with autoscaling's minimum replicas
+  - turn `Basic auth` on or off for services with a public web endpoint. Some services, such as Mailpit and database
+    admin tools, are protected by default. See [Basic auth](endpoints.md#basic-auth).
   - configure resources request and limitation
   - configure autoscaling for scalable services
   - use the icons in the `TOTAL` row to reset all services to the stack's defaults, including replicas, or
@@ -109,7 +111,7 @@ Configure settings that apply to the whole app environment:
 
 - Choose the deployment mode: CI/CD or development workspace.
 - Choose whether to enable stack auto-upgrades.
-- Choose Public or Protected [Private App Access](access.md).
+- Choose [access](access.md): Public, Basic auth, Cloudflare or Tailscale.
 - Select the default CI system and container registry when the app has an enabled service with a build source.
 - Choose whether to create [preview environments](preview-environments.md) for pull requests.
 
@@ -131,11 +133,12 @@ production environments. You can override the suggested value before creating th
 
 #### Access
 
-`Public` is the default and uses ordinary Wodby routes. `Protected` publishes the app through an
-[Private App Access provider](../providers/access.md), such as Cloudflare or Tailscale. Select whether the provider
-uses protected publishing or private-network routing when it offers both, choose whether it covers the entire app or
-selected endpoints, then complete its provider-specific settings. Some stacks require
-Protected access.
+`Public` is the default and uses ordinary Wodby routes. `Basic auth` asks every visitor for a username and a password.
+Both are optional in the form: by default the username is `wodby` and Wodby generates the password, which you reveal
+later on the environment's `Endpoints > Basic auth` page. `Cloudflare` and `Tailscale` publish the app through a
+[Private App Access provider](../providers/access.md). Select the integration, then whether the provider uses protected
+publishing or private-network routing when it offers both, choose whether it covers the entire app or selected
+endpoints, and complete its provider-specific settings. Some stacks require Private App Access.
 
 See [Private App Access](access.md) for route behavior, primary hostnames, and provider requirements.
 
