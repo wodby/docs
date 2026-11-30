@@ -1,3 +1,7 @@
+---
+description: Keep a cluster's Wodby infrastructure up to date. Covers infrastructure app updates, infrastructure version upgrades, automatic upgrades and app activity.
+---
+
 # Cluster updates
 
 Cluster updates are managed from the dashboard at `Clusters > [Cluster] > Infrastructure`.
@@ -22,21 +26,17 @@ are enabled.
 Infrastructure app updates can include changes to platform services such as Envoy Gateway, monitoring, the FRPC proxy
 tunnel, or provider-specific controller apps.
 
-In the dashboard, open `Clusters`, select the cluster, and go to `Infrastructure > Operations`. The
-`Infrastructure app stacks` card shows whether stack updates are available. When Wodby can identify the affected
+In the dashboard, open `Clusters`, select the cluster, and go to `Infrastructure > Updates`. The
+`Infrastructure apps` card shows whether stack updates are available. When Wodby can identify the affected
 infrastructure apps, the card lists each app and the current and target stack revision numbers.
 
 ### Review an infrastructure app changelog
 
 Select `Show changelog` in the `Infrastructure app stacks` card to load the changes for the currently available upgrade.
-Wodby recalculates the current upgrade targets when you open the changelog. The result is grouped by infrastructure app
-and shows its current and target stack versions and revision numbers.
+The result is grouped by infrastructure app and shows its current and target stack versions and revision numbers.
 
 For each app, the changelog identifies stack services that will be added, removed, or moved to another service
-revision. For a newer semantic service version, published notes include stable release tags after the current version
-through the target version. For same-version revision changes or other version formats, Wodby can show the target tag's
-notes when the service is tag-backed. Release notes come from the Git provider, so some service updates show that no
-published release notes were found.
+revision, with their published release notes. Some service updates show that no published release notes were found.
 
 The changelog summarizes stack service membership and service revision changes. A newer stack revision can contain no
 service revision changes and still change configuration such as environment variables, Helm values, links, or
@@ -48,41 +48,35 @@ the app list or open an individual infrastructure app page.
 ## Infrastructure version upgrades
 
 Some changes affect the cluster-level infrastructure version rather than only an infrastructure app stack revision.
-These upgrades can change how Wodby wires cluster networking, routing, or platform controllers.
+These upgrades can change cluster networking, routing, platform controllers, or host security.
 
-An infrastructure version upgrade can include an upgrade of a required infrastructure app. This prerequisite is part
-of the infrastructure version workflow even though the dashboard tracks general infrastructure app stack updates
-separately; you do not need to run the separate infrastructure app stack upgrade first.
+An infrastructure version upgrade can include an upgrade of a required infrastructure app. You do not need to run the
+separate infrastructure app stack upgrade first.
 
 See [Kubernetes cluster infrastructure](infrastructure.md#infrastructure-versions) for infrastructure version details,
 the changelog, current versions, and cluster-type-specific upgrade behavior.
 
-Run K3S infrastructure version upgrades during a maintenance window for production workloads, because pod networking can
-be briefly interrupted while K3S restarts and Cilium takes over.
+Run K3s infrastructure version upgrades during a maintenance window for production workloads. Some updates restart K3s
+or change networking and can briefly interrupt cluster access or application traffic. Review the changelog for the
+offered update before starting it.
 
-Infrastructure version `4.0.0` also performs a one-time routing ownership migration. Wodby first upgrades the Envoy
-Gateway infrastructure app when required, reconciles the cluster entrypoint, and verifies Gateway API compatibility.
-It then removes legacy routing resources from eligible app-service releases and creates independent app routing
-releases without rebuilding or redeploying application workloads. HTTP and HTTPS traffic can be briefly interrupted
-while an app environment is handed over from its service releases to its routing release. Run this upgrade during a
-maintenance window for production applications.
+Infrastructure version `4.0.0` deploys each app environment's routing separately from its app services, without
+rebuilding or redeploying application workloads. HTTP and HTTPS traffic of an app environment can be briefly
+interrupted while its routing moves. Run this upgrade during a maintenance window for production applications.
 
-The upgrade verifies the provider's Gateway API resources before beginning the ownership migration. HTTP/HTTPS
-ListenerSet support is required. TCPRoute and UDPRoute support is optional, but the upgrade is blocked when an existing
-published port uses an unavailable protocol so no port is silently disconnected. When a protocol is unavailable, the
-cluster `Infrastructure > Overview` page and port page show the limitation and new ports of that protocol cannot be
-published. See
-[Gateway API compatibility](infrastructure.md#gateway-api-compatibility) for provider-specific ownership and upgrade
-behavior.
+The upgrade needs compatible Gateway API resources on the cluster. TCP and UDP support is optional, but the upgrade is
+blocked when an existing published port uses an unavailable protocol, so no port is silently disconnected. When a
+protocol is unavailable, the cluster `Infrastructure > Overview` page and port page show the limitation and new ports
+of that protocol cannot be published. See
+[Gateway API compatibility](infrastructure.md#gateway-api-compatibility) for provider-specific upgrade behavior.
 
 Paused app environments are skipped during the cluster-wide 4.0 migration. They migrate automatically during their next
 full deployment after being resumed; you do not need to unpause every environment before upgrading the cluster.
 
 If both an infrastructure version upgrade and infrastructure app stack upgrade are pending, Wodby handles the
-infrastructure version upgrade first. Infrastructure app upgrades are checked again after the cluster is no longer
-outdated at the infrastructure version level.
+infrastructure version upgrade first.
 
-In the dashboard, open `Clusters`, select the cluster, and go to `Infrastructure > Operations`. The
+In the dashboard, open `Clusters`, select the cluster, and go to `Infrastructure > Updates`. The
 `Wodby infrastructure` card shows the current infrastructure version, the target version when an upgrade is available,
 and a manual upgrade button. The manual button is disabled when no infrastructure version upgrade is available.
 
@@ -90,22 +84,185 @@ If the latest infrastructure version upgrade or infrastructure app stack upgrade
 dashboard shows `Retry available` and replaces the normal upgrade button with a re-run button for the failed task. Open
 the failed task from the dialog when you need to review logs before re-running it.
 
+### K3s host protection for CVE-2026-98432 (4.1.4)
+
+!!! info "Self-hosted K3s only"
+    Infrastructure version `4.1.4` applies to self-hosted K3s clusters. For managed Kubernetes clusters, see
+    [Fix CVE-2026-98432 on managed Kubernetes](kubernetes.md#fix-cve-2026-98432-on-managed-kubernetes).
+
+[CVE-2026-98432](https://nvd.nist.gov/vuln/detail/CVE-2026-98432) is a critical Linux kernel bug. Someone on the network
+can reach it by sending specially crafted TCP connection requests, without logging in. It can lead to running code as
+root on the server.
+
+This update reduces your exposure but doesn't fix the bug. To fix it, you also need to
+[install a patched kernel](#install-a-patched-kernel).
+
+#### Apply the update
+
+Use an account with permission to upgrade the cluster.
+
+1. Open `Clusters > [Cluster] > Infrastructure > Updates` and check the current version in the
+   `Wodby infrastructure` card. If it already shows `4.1.4` or newer, this update is complete.
+2. Choose a maintenance window and start the offered infrastructure version upgrade. If earlier versions are offered
+   first, apply them in order until the cluster reaches `4.1.4`.
+3. Follow the upgrade task and confirm that it succeeds and the card shows `4.1.4`.
+
+Automatic infrastructure upgrades apply this update when enabled and permitted by the cluster's version policy and time
+window.
+
+#### What changes on the server
+
+Wodby makes these changes and applies them again each time the server boots. From version `4.1.5`, the server also
+[checks them once a day](#check-the-host-protection) and puts back any that are missing:
+
+- It drops incoming IPv4 TCP packets that carry IP options, which is how the bug is triggered. Normal traffic doesn't use
+  IP options.
+- It turns off Multipath TCP (MPTCP) on the server, because the published exploit needs a service that accepts MPTCP.
+
+Wodby then restarts K3s and Cilium so they stop accepting MPTCP. Cluster access can be briefly interrupted during the
+restart.
+
+Check these before you upgrade:
+
+- Services you run directly on the server can't use MPTCP. Containers aren't affected, because each pod keeps its own
+  setting.
+- The server can't use IP options on TCP connections, including CIPSO security labels.
+
+#### What it doesn't cover
+
+An application running in a pod can still send these packets to other pods on the same server. If an attacker has already
+compromised a pod, only a patched kernel protects your other pods.
+
+#### Install a patched kernel
+
+1. Check your operating system's status for this bug: [Ubuntu](https://ubuntu.com/security/CVE-2026-98432),
+   [Debian](https://security-tracker.debian.org/tracker/CVE-2026-98432),
+   [Red Hat Enterprise Linux](https://access.redhat.com/security/cve/CVE-2026-98432), or
+   [SUSE](https://www.suse.com/security/cve/CVE-2026-98432.html). Other distributions publish their own status. Note
+   the fixed kernel version for your release.
+2. Install the kernel and restart the server with [Update server packages](k3s.md#update-server-packages) and
+   [Restart servers](k3s.md#restart-servers), or [update the kernel](k3s.md#update-the-kernel) over SSH.
+3. Compare the version `uname -r` shows with the fixed version from step 1. Distributions backport fixes, so compare
+   against your distribution's version rather than the upstream kernel version.
+
+If your distribution hasn't released a fix yet, keep version `4.1.4` or newer in place and check again later. If your operating
+system release no longer gets fixes, see [Unsupported operating system releases](k3s.md#unsupported-operating-system-releases).
+
+The protections stay on after you install the patched kernel. You don't need to remove them, and normal traffic isn't
+affected by them. Wodby applies them again each time the server boots, whichever kernel it runs.
+
+#### Check the host protection
+
+From infrastructure version `4.1.5`, the server checks the protections after each boot and once a day, and puts back
+any that are missing.
+
+To see the result, open `Clusters > [Cluster] > Security`. The [vulnerabilities table](security.md) shows
+CVE-2026-98432 as **Mitigated** when every protection is in place, or **Not mitigated** otherwise. A new result can take
+up to six hours to appear. Mitigated doesn't mean fixed: install a patched kernel as well.
+
+While the server isn't mitigated, the vulnerability counts toward the red bug tag in the cluster's status and the red
+dot on its `Security` tab.
+
+If it shows **Not mitigated**, one of these applies:
+
+- The server couldn't put a protection back. If it can't block the packets, install `nftables`, or `iptables` with the
+  `u32` match. The next check adds the filter.
+- The server hasn't reported for more than two days, or the cluster is on a version before `4.1.5`. Upgrade the
+  infrastructure, and check that the server is running and that `systemctl status wodby-k3s-host-check.timer` shows
+  the timer as active.
+
+To see which protection is missing and why, use the [API](../api/index.html) `GET /v1/cluster-host-checks/{id}` or the
+[MCP tool](../dev/mcp/tools.md) `list_cluster_host_checks`. Each check there has its own state and a message on what to
+do.
+
+#### If the update fails
+
+The task reports the error and leaves the infrastructure version unchanged. Wodby returns the cluster to `OK` if no
+separate health problem prevents that.
+
+The server needs `iptables` with the `u32` match or `nftables` to drop these packets. If it has neither, install
+`nftables` and retry the update. New K3s servers without either tool finish installing with a warning in the output, and
+they don't have this protection until you install one and run `/usr/local/bin/wodby-k3s-firewall`.
+
+### K3s host CA security update (4.1.2)
+
+!!! info "Self-hosted K3s only"
+    Infrastructure version `4.1.2` applies to self-hosted K3s clusters. Managed Kubernetes clusters do not use this host
+    update.
+
+This update addresses host trust in certificate chains affected by the eMudhra intermediate CA compromise. See
+[Mozilla's security advisory](https://www.openwall.com/lists/oss-security/2026/10/20/1) and, for Ubuntu servers,
+[Ubuntu security notice USN-8944-1](https://ubuntu.com/security/notices/USN-8944-1).
+
+#### Apply the update
+
+Use an account with permission to upgrade the cluster.
+
+1. Open `Clusters > [Cluster] > Infrastructure > Updates` and check the current version in the
+   `Wodby infrastructure` card. If it already shows `4.1.2` or newer, this infrastructure update is complete.
+2. Choose a maintenance window and start the offered infrastructure version upgrade. If earlier versions are offered
+   first, review their changelog and apply them in order until the cluster reaches `4.1.2` or newer.
+3. Follow the upgrade task and confirm that it succeeds and the card shows `4.1.2` or newer.
+
+Automatic infrastructure upgrades can apply this patch when enabled and permitted by the cluster's version policy and
+time window. Check the current version and task history if a security email refers to an update that has already run.
+
+#### What changes on the server
+
+Wodby checks the host CA trust stores, updates the operating system's CA packages when needed, and verifies that the
+affected CA keys are no longer trusted. The update uses the distribution's package manager and requires a CA package
+that removes the affected trust. Package mirrors must be reachable when a package update is needed.
+
+If the host trust stores already pass verification, Wodby skips package downloads. It still restarts K3s so the running
+service reloads trust. Cluster access can be temporarily interrupted during the restart.
+
+#### If the update fails
+
+The task reports the error and leaves the infrastructure version unchanged. Failure of this security update alone
+does not put the cluster into a failed state: Wodby returns it to `OK` if no separate health problem prevents that.
+App deployments waiting for the upgrade can resume when the cluster is `OK`. An actual connectivity or health problem
+can still affect cluster status.
+
+Review the task logs, resolve the reported condition, and retry. For example, the distribution may not yet provide a
+CA package that removes all affected trust, a package mirror may be unavailable, or custom host trust settings may need
+manual review. Installing the latest available package is not sufficient if verification still finds affected CAs.
+
+#### Update application trust separately
+
+This upgrade checks the server's host trust stores. Application containers, language runtimes, and custom CA bundles
+can keep their own trust stores. Update affected images or runtime bundles and rebuild or redeploy applications as
+needed. Other host services that cache CA trust may also need a reload or restart.
+
+Removing trust can make HTTPS connections to legitimate endpoints under the removed roots fail. If an application
+depends on such an endpoint, arrange a replacement certificate chain with its operator.
+
 ## App activity during infrastructure upgrades
 
-Before starting either type of infrastructure upgrade, Wodby checks for application work that could change cluster
-resources. An upgrade cannot start while the cluster has active app creation or deletion, deployments,
-post-deployment scripts, app stack upgrades, service uninstall tasks, or infrastructure app builds. Wait for those
-operations to finish and then retry the upgrade. Automatic upgrade attempts skip a busy cluster and try again during a
-later scheduled check.
+These rules apply to infrastructure upgrades, [Kubernetes version updates](kubernetes.md#kubernetes-version-updates),
+[component updates](kubernetes.md#component-updates), and node recycling.
+
+Before starting an upgrade, Wodby checks for application work that could change cluster resources or be cut off by
+the upgrade. An upgrade cannot start while the cluster has active app creation or deletion, deployments,
+post-deployment scripts, app stack upgrades, service uninstall tasks, infrastructure app builds, backups, cron jobs,
+app service actions, or database and database user tasks. Wait for those operations to finish and then retry the
+upgrade. Automatic upgrade attempts skip a busy cluster and try again during a later scheduled check.
 
 Regular app builds can continue and do not prevent an upgrade from starting. If a build makes its deployment ready
 while the cluster is upgrading, the deployment remains `awaiting` and Wodby starts it automatically after the cluster
-returns to `ok`. If the infrastructure upgrade fails, the deployment continues waiting until the cluster recovers to
-`ok`.
+returns to `ok`. After a failed infrastructure upgrade, deployment waits until the cluster returns to `ok`. The
+[K3s host protection](#k3s-host-protection-for-cve-2026-98432-414) and
+[K3s host CA](#k3s-host-ca-security-update-412) security updates restore that status after a failed attempt unless a
+separate health problem prevents it.
 
 While an upgrade is running, new app environment creation or deletion, direct deployments, post-deployment script retries,
 and app stack upgrades cannot start on that cluster. Operations that are part of the infrastructure upgrade itself
 continue normally.
+
+Backups, cron jobs, app service actions, and database tasks on the cluster that start while an upgrade is running wait
+for it. Their tasks show `Waiting for cluster maintenance to finish` and run when the upgrade ends, so a scheduled
+backup or cron job that comes due during the upgrade runs a little late instead of failing. A task still stops at its
+usual time limit if the upgrade takes longer: one hour for cron jobs and app service actions, about six hours for
+backups.
 
 Manual infrastructure version upgrades and manual infrastructure app stack upgrades are not available for Wodby Cloud
 clusters. Wodby Cloud infrastructure is operated by Wodby and can still be upgraded automatically by Wodby.
@@ -136,10 +293,10 @@ infrastructure version upgrades and infrastructure app stack upgrades can start 
 Version policy settings affect automatic upgrades only. You can still run a manual infrastructure or infrastructure app
 upgrade when the dashboard offers one.
 
-In the dashboard, auto-update settings are in the same two cards as the manual actions:
+In the dashboard, open `Infrastructure > Updates`. Each upgrade type has its own card:
 
-- `Infrastructure > Operations > Wodby infrastructure > Auto updates`
-- `Infrastructure > Operations > Infrastructure app stacks > Auto updates`
+- `Wodby infrastructure auto upgrade settings`
+- `Infrastructure apps auto upgrade settings`
 
 Each section has an `Auto upgrade` switch and `Patch versions`, `Minor versions`, and `Major versions` policy
 checkboxes. The infrastructure app stacks section also has a `Same version (newer revisions)` checkbox. Same-version,
@@ -150,8 +307,8 @@ patch, and minor updates are enabled by default. `Major versions` is visible but
 | Cluster type | Default |
 | --- | --- |
 | Wodby Cloud | Enabled and locked on. Major automatic upgrades are not allowed. |
-| Managed Kubernetes in your cloud account | Enabled in the dashboard creation form. You can disable it during creation or later from `Infrastructure > Operations`. |
-| K3S | Enabled in the dashboard creation form. You can disable it during creation or later from `Infrastructure > Operations`. |
+| Managed Kubernetes in your cloud account | Enabled in the dashboard creation form. You can disable it during creation or later from `Infrastructure > Updates`. |
+| K3s | Enabled in the dashboard creation form. You can disable it during creation or later from `Infrastructure > Updates`. |
 
 Wodby Cloud clusters always keep automatic infrastructure upgrades enabled because Wodby operates the cluster
 infrastructure. The dashboard shows these settings as managed by Wodby. Major automatic upgrades remain disabled for
@@ -165,56 +322,9 @@ the cluster infrastructure version or infrastructure app stacks.
 Wodby sends email notifications when automatic infrastructure upgrades succeed or fail. You can manage these from
 `User settings > Notifications`.
 
-## Worker node updates
+## Kubernetes updates
 
-For [managed Kubernetes](managed.md) clusters, the simplest way to refresh worker nodes is usually to recycle them.
+<a id="kubernetes-version-updates"></a><a id="upgrade-policy"></a><a id="run-an-upgrade"></a><a id="how-upgrades-affect-your-apps"></a><a id="automatic-kubernetes-upgrades"></a><a id="component-updates"></a><a id="worker-node-updates"></a><a id="check-what-changed-on-your-nodes"></a><a id="fix-cve-2026-98432-on-managed-kubernetes"></a>
 
-## Kubernetes version updates
-
-Kubernetes version updates are separate from Wodby infrastructure version and infrastructure app updates. Wodby reads
-the current cluster state and asks the provider for direct upgrade targets each time you open the upgrade operation.
-The plan is cluster-specific rather than a generic list of Kubernetes releases.
-
-Wodby supports this workflow for:
-
-- Amazon EKS
-- Azure AKS
-- Google GKE Standard clusters
-- DigitalOcean Kubernetes
-- OVH Managed Kubernetes
-- self-hosted K3S clusters
-
-GKE Autopilot and other serverless clusters do not use this workflow. Kubernetes versions for Wodby Cloud clusters are
-managed by Wodby and cannot be changed manually.
-
-### Upgrade policy
-
-Wodby filters the provider's direct targets to keep upgrades incremental and recoverable:
-
-- If a newer patch is available in the current Kubernetes minor, only the newest available patch is offered first.
-- After the current minor is patched, you can move to the immediately following minor version.
-- Skipping a minor or changing the Kubernetes major version is not offered as a direct upgrade.
-- Preview Kubernetes versions are excluded.
-
-The plan shows provider warnings and blockers before an upgrade starts. An upgrade is blocked when the cluster is not
-in `OK` status, when the provider integration is unavailable, or when the version reported by the provider does not
-match the version observed through the Kubernetes API. Resolve the reported condition and load the plan again.
-
-### Run an upgrade
-
-Open `Clusters`, select the cluster, and go to `Infrastructure > Operations`. Review the Kubernetes version operation,
-select one of the available direct targets, and start the upgrade. Run production upgrades during a maintenance window:
-the provider can rotate control-plane components and worker nodes, and the Kubernetes API can be temporarily
-unavailable.
-
-The upgrade runs as a task and puts the cluster into `Upgrading` status. Wodby:
-
-1. Records the source and target versions in the task.
-2. Starts or resumes the provider upgrade.
-3. Waits for the provider operation to complete.
-4. Verifies that the Kubernetes API reports the target and that every node is `Ready`.
-5. Records the observed version and returns the cluster to normal operation.
-
-Open the task to follow progress and review provider details. If an upgrade fails after the provider has applied it to
-the control plane or some node pools, repeat the failed task. The retry detects the partially applied target and resumes
-the remaining stages instead of trying to start an unrelated transition.
+Kubernetes version updates, component updates and worker node updates are separate from infrastructure updates. You run
+them at `Clusters > [Cluster] > Kubernetes`. See [Kubernetes updates and node operations](kubernetes.md).

@@ -1,3 +1,7 @@
+---
+description: An application in Wodby is built on a stack and has one or more app environments. Learn the model and how to create a new application.
+---
+
 # Applications
 
 ## Overview
@@ -8,7 +12,7 @@ Each app environment is an isolated deployment with a fixed [environment type](e
 
 - Every app can have an unlimited number of environments but at least one
 - You can deploy as many environments as you want
-- You can deploy environments of the same app across different [Kubernetes clusters](../clusters/index.md), including self-hosted K3S clusters on different servers
+- You can deploy environments of the same app across different [Kubernetes clusters](../clusters/index.md), including self-hosted K3s clusters on different servers
 - One stack per application
 - Different environments can have different revisions of the same stack
 
@@ -61,10 +65,18 @@ There are 6 steps of creating a new application:
 - In the selected stack you can:
   - select a version (option) of a service 
   - enable/disable optional services and change their configuration
-  - turn `Basic Auth` on or off for services with a public web endpoint. Some services, such as Mailpit and database
-    admin tools, are protected by default. See [Auths](endpoints.md#auths).
+  - set the number of [replicas](services.md#replicas) for each service. Each service starts with its stack's replica
+    count. Services that don't support horizontal scaling run at most one replica, and a service with autoscaling
+    starts with autoscaling's minimum replicas
+  - turn `Basic auth` on or off for services with a public web endpoint. Some services, such as Mailpit and database
+    admin tools, are protected by default. See [Basic auth](endpoints.md#basic-auth).
   - configure resources request and limitation
   - configure autoscaling for scalable services
+  - use the icons in the `TOTAL` row to reset all services to the stack's defaults, including replicas, or
+    [clear their resources](scalability.md#clearing-resources-when-creating-an-app)
+- The `TOTAL` row adds up the requests and limits of all enabled services: every container each service runs, times
+  its replicas. In step 2, Wodby [compares these requests](scalability.md#cluster-capacity) with what the selected
+  cluster can offer
 
 ### Step 2
 
@@ -73,13 +85,15 @@ Select where you want to run the first environment of your application. The form
 1. **My clusters**
    - Choose one of your existing clusters
    - This can be a managed Kubernetes cluster created from a cloud [integration](../integrations/index.md)
-   - It can also be a self-hosted [K3S](../clusters/k3s.md) cluster connected from _Clusters > Connect server_
+   - It can also be a self-hosted [K3s](../clusters/k3s.md) cluster connected from _Clusters > Connect server_
 2. **Wodby Cloud**
    - Wodby creates and manages a new cluster for this application
    - For persistent Wodby Cloud clusters you choose region, CPU type, machine type, and minimum and maximum node counts
-   - Enable `Single-node cluster` when one fixed node is acceptable and you do not need high availability or cluster scaling
    - Persistent Wodby Cloud clusters require a paid plan
    - For testing, enable `Demo` to create a free temporary single-node Wodby Cloud cluster that is deleted automatically after 24 hours together with its applications
+
+If you choose an existing cluster, Wodby checks that the environment fits on it. If it can't fit, you can't continue
+until you lower its resources in Step 1 or choose a larger cluster. See [Cluster capacity](scalability.md#cluster-capacity).
 
 You can also create a Wodby Cloud cluster before creating an app from `Clusters > New Wodby Cloud cluster`.
 
@@ -87,7 +101,7 @@ You can also create a Wodby Cloud cluster before creating an app from `Clusters 
 
 - Enter the name of your application and your environment. Application and environment names are used to generate machine names. Machine names are permanent and cannot be changed
   - Application and environment machine names must follow the [general Kubernetes name rules](../naming.md#general-kubernetes-names)
-  - The generated namespace, `<app-name>-<environment-name>`, must be 63 characters or shorter
+  - The generated namespace, `<app-name>-<environment-name>`, must be 63 characters or shorter, unique in the cluster and not reserved. See [App environment namespaces](../naming.md#app-environment-namespaces)
 - Select the [environment type](environment-types.md) (_Development_ by default)
 - Optionally, edit the root domain. By default it is `*.[environment-name].[app-name].[org-name].wodby.app`. This root domain is used to generate [technical domains](index.md) for services that expose public HTTP ports; ports marked `private` do not receive technical domains
 
@@ -97,7 +111,7 @@ Configure settings that apply to the whole app environment:
 
 - Choose the deployment mode: CI/CD or development workspace.
 - Choose whether to enable stack auto-upgrades.
-- Choose [access](access.md): Public, Basic Auth, Cloudflare or Tailscale.
+- Choose [access](access.md): Public, Basic auth, Cloudflare or Tailscale.
 - Select the default CI system and container registry when the app has an enabled service with a build source.
 - Choose whether to create [preview environments](preview-environments.md) for pull requests.
 
@@ -119,14 +133,14 @@ production environments. You can override the suggested value before creating th
 
 #### Access
 
-`Public` is the default and uses ordinary Wodby routes. `Basic Auth` asks every visitor for a username and a password.
+`Public` is the default and uses ordinary Wodby routes. `Basic auth` asks every visitor for a username and a password.
 Both are optional in the form: by default the username is `wodby` and Wodby generates the password, which you reveal
-later on the environment's `Endpoints > Auths` page. `Cloudflare` and `Tailscale` publish the app through an
-[Application Access provider](../providers/access.md). Select the integration, then whether the provider uses protected
+later on the environment's `Endpoints > Basic auth` page. `Cloudflare` and `Tailscale` publish the app through a
+[Private App Access provider](../providers/access.md). Select the integration, then whether the provider uses protected
 publishing or private-network routing when it offers both, choose whether it covers the entire app or selected
-endpoints, and complete its provider-specific settings. Some stacks require Application Access.
+endpoints, and complete its provider-specific settings. Some stacks require Private App Access.
 
-See [App access](access.md) for route behavior, primary hostnames, and provider requirements.
+See [Private App Access](access.md) for route behavior, primary hostnames, and provider requirements.
 
 #### CI/CD
 
@@ -159,8 +173,8 @@ the application code and pipeline manifests.
 
 Services often provide a public build boilerplate that you can use directly. With [GitHub](../providers/github.md) and
 [GitLab](../providers/gitlab.md), Wodby can also create a new repository and import the boilerplate contents into it.
-For [Bitbucket](../providers/bitbucket.md), create or copy the boilerplate repository manually first, then select it as
-the build source. Public and cloned boilerplates always use Wodby CI, so these choices remain available when Default CI
+For [Bitbucket](../providers/bitbucket.md), create an empty repository first, and Wodby imports the boilerplate contents
+into it. Public and cloned boilerplates always use Wodby CI, so these choices remain available when Default CI
 is a third-party integration.
 
 In a development workspace, this section is called **Development workspace**. It offers only **Clone boilerplate** and
@@ -212,6 +226,6 @@ Review your application configuration and click _Create new app_.
 - [Environments](environments.md)
 - [App environment cluster migration](migration.md)
 - [Maintenance mode](maintenance.md)
-- [App access](access.md)
+- [Private App Access](access.md)
 - [App services](services.md)
 - [Web terminal](web-terminal.md)

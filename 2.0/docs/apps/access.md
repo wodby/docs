@@ -1,16 +1,19 @@
-# App access
+---
+description: Choose how visitors reach an app environment: publicly, behind basic auth, or privately through Cloudflare or Tailscale with Private App Access.
+---
 
-App access controls whether an app environment is published through ordinary Wodby routes, behind basic auth, or
-through a supported access provider. It applies to HTTP endpoints and is configured independently for each app
-environment.
+# App environment access
+
+App environment access controls whether an app environment is published through ordinary Wodby routes, behind basic
+auth, or privately through a Private App Access provider. It applies to HTTP endpoints and is configured independently
+for each app environment.
 
 ## Availability
 
-Application Access requires an active paid subscription. Organizations on the free Developer plan can create apps in
-`Public` or `Basic Auth` mode, but the `Cloudflare` and `Tailscale` modes are unavailable until the organization
-upgrades.
+Private App Access requires an active paid subscription. Organizations on the free Developer plan can create apps with
+`Public` or `Basic auth` access, but `Cloudflare` and `Tailscale` are unavailable until the organization upgrades.
 
-Before scheduling a downgrade to Developer, remove Application Access from every app environment. If paid access becomes
+Before scheduling a downgrade to Developer, remove Private App Access from every app environment. If paid access becomes
 unavailable while an existing configuration remains, its protection stays active and readable, but it cannot be
 changed. You can still remove it, and Wodby can still finish provider cleanup.
 
@@ -19,18 +22,18 @@ changed. You can still remove it, and Wodby can still finish provider cleanup.
 The app creation form offers four modes:
 
 - `Public` is the default. Wodby publishes enabled HTTP routes normally.
-- `Basic Auth` publishes routes normally but asks every visitor for a username and password. See
+- `Basic auth` publishes routes normally but asks every visitor for a username and password. See
   [Basic Auth](#basic-auth).
-- `Cloudflare` and `Tailscale` use Application Access through an
-  [Application Access integration](../providers/access.md) of that provider. The provider supplies either protected
+- `Cloudflare` and `Tailscale` publish the environment through a
+  [Private App Access integration](../providers/access.md) of that provider. The provider supplies either protected
   publishing or private-network routing for the selected endpoints, and Wodby suppresses the corresponding public
   routes.
 
-Some stacks require Application Access. Then `Public` and `Basic Auth` are unavailable and you choose `Cloudflare` or
+Some stacks require Private App Access. Then `Public` and `Basic auth` are unavailable and you choose `Cloudflare` or
 `Tailscale`. A stack that names a provider leaves only that provider available. The stack can also require an access
 type and scope; those choices cannot be changed.
 
-Application Access requires an active Application Access integration, an enabled HTTP endpoint, and a cluster that uses
+Private App Access requires an active Private App Access integration, an enabled HTTP endpoint, and a cluster that uses
 managed app routing.
 
 A standalone Tailscale Node is not an Access mode. It remains an app service for cases where the node itself is the
@@ -38,22 +41,22 @@ deployed workload; see [VPN providers](../providers/vpn.md).
 
 ## Basic Auth
 
-`Basic Auth` protects the whole new app environment with HTTP basic authentication. `Username` and `Password` are
+`Basic auth` protects the whole new app environment with HTTP basic authentication. `Username` and `Password` are
 optional when you create the app:
 
 - Leave `Username` empty to use `wodby`. A username cannot contain a colon.
 - Leave `Password` empty and Wodby generates one.
 
-Reveal the password on `Apps > [App] > [Environment] > Endpoints > Auths`. Basic Auth is available on every plan and
+Reveal the password on `Apps > [App] > [Environment] > Endpoints > Basic auth`. Basic auth is available on every plan and
 works on all cluster types.
 
 Services that have their own basic auth entry, such as Mailpit, keep their own password. Sharing the environment
 password with reviewers does not open those tools. You can change, regenerate or remove the protection later on the
-Auths page. See [Auths](endpoints.md#auths) for how entries combine and how to leave a webhook or API reachable
+`Basic auth` page. See [Basic auth](endpoints.md#basic-auth) for how entries combine and how to leave a webhook or API reachable
 without a password.
 
-`Basic Auth` cannot be combined with `Cloudflare` or `Tailscale` in the app creation form. Basic auth applies only to
-routes that Wodby's public gateway serves; endpoints published through Application Access are not affected.
+`Basic auth` cannot be combined with `Cloudflare` or `Tailscale` in the app creation form, and basic auth entries
+don't apply to endpoints published through Private App Access.
 
 ## Configure access during app creation
 
@@ -76,7 +79,7 @@ Then configure:
 For Entire app scope, Wodby automatically includes every enabled HTTP destination that normally has an external route.
 Routes and paths that target the same app port share one provider address. For Selected endpoints, the form lists the
 eligible HTTP destinations from the enabled stack services and starts with the main destination selected. You can
-change the selection before creation or later from `Apps > [App] > [Environment] > Settings > Access`.
+change the selection before creation or later from `Apps > [App] > [Environment] > Endpoints > Private App Access`.
 
 Wodby waits until the first successful workload deployment before creating the provider resources. Public routes in
 the selected scope are suppressed from the beginning, so the app is not temporarily published while provider access
@@ -88,14 +91,14 @@ is being prepared.
 
 The access provider becomes the publication path for the app environment. Wodby creates a provider address for every
 distinct enabled external HTTP destination and suppresses all ordinary public HTTP routes for the environment. Enabling
-or disabling an app service automatically reconciles this address inventory after deployment.
+or disabling an app service updates these addresses after deployment.
 
 For example, a Drupal stack can receive one Access address for Drupal and another for Mailpit when both expose external
 HTTP routes. Routes with different paths or aliases that target the same app port share one Access address.
-A database or other service that only exposes a private or non-HTTP port does not receive an App Access address.
+A database or other service that only exposes a private or non-HTTP port does not receive a Private App Access address.
 
 An app with published public TCP or UDP ports cannot switch to Entire app access until those ports are unpublished.
-Application Access protects HTTP endpoints; it does not place arbitrary TCP or UDP ports behind an identity proxy.
+Private App Access protects HTTP endpoints; it does not place arbitrary TCP or UDP ports behind an identity proxy.
 
 ### Selected endpoints
 
@@ -158,11 +161,9 @@ apex because the apex may already serve another site.
 Cloudflare Private network reuses the Wodby technical hostname for each selected endpoint. Tailscale assigns the
 hostname from the app and tailnet names. Neither private-network type shows a hostname field.
 
-Wodby does not offer `*.trycloudflare.com` addresses for App Access. Cloudflare Quick Tunnels assign a random,
-temporary hostname and are intended for testing and development without an uptime guarantee. Wodby uses a managed,
-persistent Tunnel instead. Protected publishing uses stable hostnames in a customer-owned Cloudflare zone; Private
-network access reuses stable Wodby technical hostnames. See
-[Cloudflare Quick Tunnels](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/trycloudflare/).
+Wodby does not offer temporary `*.trycloudflare.com` Quick Tunnel addresses for Private App Access. Protected
+publishing uses stable hostnames in a customer-owned Cloudflare zone; Private network access reuses stable Wodby
+technical hostnames.
 
 ## Routes, technical domains, and private ports
 
@@ -173,12 +174,12 @@ now routed privately through Cloudflare One instead of published by Wodby's publ
 port share that address. For Selected endpoints scope, routes for unselected endpoints remain public.
 
 The `private` flag in a service definition is different. It prevents a port from being published through public Wodby
-routing, but it does not create a Cloudflare or Tailscale address. Application Access is the explicit app environment
+routing, but it does not create a Cloudflare or Tailscale address. Private App Access is the explicit app environment
 setting that asks a provider to publish an eligible HTTP endpoint.
 
 ### Published TCP and UDP ports
 
-Published ports use the cluster's public gateway and are outside the Application Access connector. They do not receive
+Published ports use the cluster's public gateway and are outside the Private App Access connector. They do not receive
 a Cloudflare or Tailscale hostname or inherit an identity or private-network policy.
 
 - With Entire app scope, Wodby requires existing published ports to be unpublished and prevents publishing new ones
@@ -187,8 +188,8 @@ a Cloudflare or Tailscale hostname or inherit an identity or private-network pol
   by the Access provider.
 - An unpublished non-HTTP port remains reachable only through internal Kubernetes networking.
 
-Use [Publishing ports](endpoints.md#publishing-ports) for public TCP or UDP exposure. App Access endpoint selection
-contains HTTP destinations only.
+Use [Publishing ports](endpoints.md#publishing-ports) for public TCP or UDP exposure. Private App Access endpoint
+selection contains HTTP destinations only.
 
 ## Providers
 
@@ -200,7 +201,7 @@ contains HTTP destinations only.
 
 Wodby creates and reconciles provider resources when access is enabled or changed, and removes them when access is
 removed or the app environment is deleted. Removing access restores the matching ordinary public routes unless the stack
-requires Application Access.
+requires Private App Access.
 
 The access type is fixed while Access is enabled. To move an existing app environment between Protected publishing and
 Private network access, remove Access and enable it again with the other type. Wodby finishes the old provider cleanup
@@ -208,18 +209,17 @@ before creating the replacement resources.
 
 ## Resource cleanup
 
-Wodby records the provider resources it creates so cleanup can continue even after App Access or the app environment has
-been removed. Cleanup also runs after an initial access setup fails, before that configuration can be retried.
+Cleanup of provider resources can continue even after Private App Access or the app environment has been removed.
+Cleanup also runs after an initial access setup fails, before that configuration can be retried.
 
-Removing App Access restores the matching Wodby public routes first. Deleting an app environment removes its workloads
-first so an access connector cannot continue reaching the app while provider policy is being removed. Wodby then
-removes its connector resources, provider endpoints, credentials, and other managed resources.
+Removing Private App Access restores the matching Wodby public routes. Deleting an app environment stops the app before
+Wodby removes its connector resources, provider endpoints, credentials, and other managed resources.
 
-A temporary provider or cluster API failure does not prevent app deletion or leave App Access enabled in Wodby. The
-task finishes with a warning, Wodby retains a cleanup obligation, and a separate cleanup task is attempted. You can
-review the warning and select `Retry cleanup` from either:
+A temporary provider or cluster API failure does not prevent app deletion or leave Private App Access enabled in Wodby.
+The task finishes with a warning and Wodby tries the cleanup again separately. You can review the warning and select
+`Retry cleanup` from either:
 
-- `Apps > [App] > [Environment] > Settings > Access`, while the app environment still exists
+- `Apps > [App] > [Environment] > Endpoints > Private App Access`, while the app environment still exists
 - the access integration page, including after the app environment has been deleted
 
 The integration cannot be deleted while cleanup is outstanding because Wodby still needs its credentials. Correct an
@@ -234,5 +234,5 @@ customer-managed Tailscale tags and access rules, are never deleted.
 
 - [Endpoints](endpoints.md)
 - [App environments](environments.md)
-- [Application Access providers](../providers/access.md)
+- [Private App Access providers](../providers/access.md)
 - [Integration types](../integrations/types.md)

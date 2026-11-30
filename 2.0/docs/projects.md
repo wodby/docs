@@ -1,3 +1,7 @@
+---
+description: Projects are the main isolation boundary inside a Wodby organization. Group resources, control access, and share resources between projects.
+---
+
 # Projects
 
 Projects are the main isolation boundary inside your [organization](org.md).
@@ -41,21 +45,21 @@ When creating a project, you can:
 - set the project name
 - optionally preselect organization members
 - optionally preselect teams
-- choose one initial role for those selected users or teams
-- when the initial role is `Write`, choose whether those memberships can reveal runtime secrets
+- choose one initial system role for those selected users or teams
+- for `Write` and the `Developer` roles, choose whether those memberships can reveal secrets
+
+Custom project roles can be given on the project's `Access` page after the project is created.
 
 Project creation itself is an organization-level action, so it is typically handled by organization owners or admins.
 
 ## Project filter
 
-The project selector in the dashboard header is your working scope.
+The project selector in the dashboard header sets the project you are working in. You work in one project at a time, so to compare projects, switch between them.
 
-- You can select one or more projects.
-- `Select all` is available when you want to work across the whole organization.
-- At least one project must remain selected.
-- Your selection is stored as your default project filter for that organization.
-
-This filter affects the lists you see across project-aware areas such as apps, clusters, databases, integrations, stacks, services, providers, and tasks.
+- Lists of apps, clusters, databases, integrations, stacks, services, providers, and tasks follow the selected project. Resource lists also include resources shared with that project and organization-owned resources you can view.
+- Creation forms start with the selected project as the owner when you can create resources in it. You can choose another owner on the form.
+- Your selection is saved as your default for that organization. Until you pick one, the dashboard starts on the organization's oldest project.
+- If you open a resource the selected project cannot see, for example from a link, the selector switches to the resource's project. Your saved default does not change.
 
 ## Access model
 
@@ -64,17 +68,21 @@ Access is granted per project, either:
 - directly to an organization member
 - through a team added to the project
 
-Project roles are:
+Each membership has a [project role](access-control.md#project-roles). A role grants project-wide permissions and
+permissions per environment type, so you can, for example, let developers deploy to staging while only sysadmins
+deploy to production. The system roles are:
 
-- `Read` to view the project and use resources visible in it
+- `Read` to view the project, its environments, and their logs
+- `Developer (non-production)` to work in every environment type except production, which stays read-only
+- `Developer` to deploy, operate, configure, and create environments of every type, with a shell outside production
 - `Write` to create and modify resources inside the project
 - `Admin` to manage the project itself
 
-Teams can receive `Read` or `Write` project roles. Project `Admin` is granted directly to specific users.
+Organization owners and admins can also create custom project roles. Teams cannot receive roles that manage the
+project; project administration is granted directly to specific users.
 
-For `Write` memberships, project administrators can independently enable or disable `Reveal runtime secrets`. This
-controls direct display of app-service tokens, endpoint-auth passwords, and database-user passwords. Project `Admin`
-includes secret reveal, while `Read` cannot receive it. See
+For `Write` and the `Developer` roles, project administrators can turn `Reveal secrets` on or off per membership. This
+controls direct display of app-service tokens, endpoint-auth passwords, and database-user passwords. See
 [Secret reveal permissions](access-control.md#secret-reveal-permissions).
 
 See [Access control](access-control.md) for the full role model.
@@ -86,9 +94,9 @@ Projects are also resource boundaries.
 - Resources from one project are not automatically available in another.
 - Cross-project references are not allowed unless the resource is explicitly shared to the target project.
 - Organization-owned dependencies that use project sharing must also be shared with the project, or available to all projects, before a project-owned target can reference them.
-- An organization-owned target can reference only organization-owned resources in the same organization when the dependency uses organization/project ownership; access to a project-owned resource does not make it valid for that target.
-- Write-capable project-resource workflows require a `Modify/Delete` share and write-level access in the target project where that workflow supports shared-resource writes.
-- Direct resource update/delete operations still follow the resource owner scope.
+- An organization-owned resource can reference only organization-owned resources in the same organization; access to a project-owned resource does not make it valid for that resource.
+- Changing a shared resource from another project, where the workflow supports it, requires a `Modify/Delete` share and write-level access in that project.
+- Updating or deleting the resource itself is still limited to its owner.
 - Organization-owned resources are visible to regular project members only when shared to one of their projects or available to all projects.
 - For example, a project-owned app cannot use an organization/project-scoped cluster, database, integration, service, stack, or provider unless that resource is owned by or shared with the app's owner project, or available to all projects.
 - On creation forms, the selected resource owner defines this context. If Project B owns the new resource, referenced resources must be owned by or shared with Project B. Selecting Project A in the dashboard header does not make Project A-only resources valid for a Project B-owned resource.
@@ -99,6 +107,9 @@ See [Sharing](sharing.md) for how cross-project visibility works in practice.
 ## Deleting a project
 
 A project cannot be deleted while it still contains resources. Remove dependent resources first, then delete the project.
+
+Every organization keeps at least one project, so its last project cannot be deleted. Create another project first if
+you want to replace it. Deleting the whole organization removes all of its projects.
 
 ## Related pages
 

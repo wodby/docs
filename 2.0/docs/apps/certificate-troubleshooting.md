@@ -1,3 +1,8 @@
+---
+title: Troubleshoot certificate issuance and renewal
+description: Troubleshoot a failed Let's Encrypt certificate, a custom domain that stays pending, or a renewal that does not complete, then retry safely.
+---
+
 # Certificate issuance and renewal
 
 Use this guide when a Let's Encrypt certificate task fails, a custom domain remains pending, or an automatic renewal
@@ -27,6 +32,7 @@ See [TLS certificates](endpoints.md#tls-certificates) for certificate ownership 
 | Cloudflare browser verification challenge | Follow the [Cloudflare certificate troubleshooting steps](../providers/cloudflare.md#certificate-validation-behind-cloudflare). Automated validation cannot complete a JavaScript or cookie challenge. |
 | `404` or `200` with an unexpected response body | The request may have reached the application, another origin, or a cached response instead of the temporary solver. Check hostname, path routing, redirects, and cache rules. |
 | Connection refused, host unreachable, or probe timeout | Check public HTTP reachability, proxy origin settings, and cluster health. Read earlier probe messages too: a final timeout may follow repeated HTTP errors. |
+| Challenge domain leads to a private or internal address | Let's Encrypt can only validate a public address. Point the domain, and any redirect from it, at a public address. |
 | Let's Encrypt rate limit or temporary service error | Follow the retry time in the notification. Repeated manual retries can prolong a rate-limit problem. |
 
 ## Check the active challenge path
@@ -37,19 +43,18 @@ See [TLS certificates](endpoints.md#tls-certificates) for certificate ownership 
    See [Let's Encrypt's HTTP-01 requirements](https://letsencrypt.org/docs/challenge-types/#http-01-challenge).
 3. Check proxy routing and security logs at the failure's UTC timestamp. Keep the exact validation path out of browser
    authentication and response rewriting, and avoid caching temporary challenge responses.
-4. Test while the solver is running. Wodby removes temporary solver resources after the attempt, so a later `404` on an
-   old token does not prove that the solver failed during renewal.
+4. Test while the validation attempt is running. The verification response exists only during the attempt, so a later
+   `404` on an old token does not prove that validation failed during renewal.
 
-A successful browser request from your computer does not prove that the renewal worker or certificate authority can
-reach the same response. Security products may treat requests differently by source network or client characteristics.
+A successful browser request from your computer does not prove that Wodby or the certificate authority can reach the
+same response. Security products may treat requests differently by source network or client characteristics.
 If results differ, share the task link, hostname, UTC time, and any proxy request identifier with support.
 
 ## Retry and recovery
 
-Failed renewal attempts are retried after increasing delays of one through seven days, then weekly. A longer delay
-requested by the certificate authority takes precedence. Each failed attempt sends an email with the next scheduled
-retry time, and the task log records it too. If backoff would cross expiry, Wodby schedules one additional attempt at
-expiry, subject to the certificate authority's retry delay and app/cluster availability. See [renewal notifications](../user/notifications.md#certificate-renewal-notifications).
+Wodby retries failed renewals automatically, with increasing delays between attempts. Each failed attempt sends an
+email with the next scheduled retry time, and the task log records it too. If the next retry would come after expiry,
+Wodby makes one more attempt at expiry when the certificate authority and the app's cluster allow it. See [renewal notifications](../user/notifications.md#certificate-renewal-notifications).
 
 After correcting the cause:
 

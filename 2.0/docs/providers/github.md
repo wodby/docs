@@ -1,4 +1,8 @@
-# GitHub
+---
+description: Connect GitHub to Wodby to build applications from your repositories, with build boilerplate import, GitHub Actions and preview environments.
+---
+
+# GitHub provider
 
 After connecting your GitHub account you can use your repositories as a build source for applications deployed via Wodby.
 
@@ -8,12 +12,13 @@ A GitHub App installation can be connected to Wodby only once. If another Wodby 
 installation, do not start the GitHub connection flow again: GitHub will show only `Configure` for an existing
 installation and does not send a new installation result to Wodby.
 
-Instead, an owner of the Wodby organization that already holds the GitHub integration opens its `Sharing` page and
+Instead, an owner of the Wodby organization that already holds the GitHub integration opens its `Ownership` page and
 invites the other Wodby organization by its exact machine name. An owner of the invited organization then reviews the
 request under `Integrations > OAuth invitations` and chooses the local integration name and title.
 
-Wodby keeps the GitHub App installation and OAuth credentials only on the canonical integration. The accepted
-organization receives a credentialless local handle, and source owners can revoke it at any time. See
+The GitHub App installation and OAuth credentials stay with the original integration. The invited organization can use
+the integration without receiving those credentials, and owners of the original integration can revoke access at any
+time. See
 [Share an OAuth integration with another organization](../integrations/organization-sharing.md) for the complete
 owner, privacy, expiration, and revocation rules.
 
@@ -44,10 +49,12 @@ Wodby supports GitHub Actions as a third-party CI integration.
 
 GitHub integrations can create [preview environments](../apps/preview-environments.md) for pull requests.
 
-- The GitHub App installation must be allowed to read pull requests, create commit statuses, comment on pull
-  requests, and read and react to issue comments. GitHub asks the installation owner to approve these permissions when
-  they are missing. Until they are approved, Wodby still creates previews but cannot report their status to the pull
-  request, and pull request commands are ignored.
+- The GitHub App installation needs write access to `Pull requests`, `Commit statuses`, and `Issues`, and the
+  `Pull request` and `Issue comment` events. With Wodby CI, it also needs the `Push` event. GitHub asks the installation
+  owner to approve these when they are missing.
+- Without the `Pull requests` permission, Wodby can't read pull requests, so previews are not created. With it, other
+  missing permissions or events mean no status or comment on the pull request, ignored commands, or new commits that
+  don't rebuild the preview.
 - Wodby reacts to pull requests that target the branch followed by the app's base environment. Pull requests from forks
   are ignored.
 - Each deployment is reported as a `wodby/preview` commit status on the commit it built, and Wodby keeps one comment

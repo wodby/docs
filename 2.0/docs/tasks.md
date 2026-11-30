@@ -1,3 +1,8 @@
+---
+title: Tasks and task history
+description: Most operations in Wodby run as tasks, which give you an audit trail of changes. Learn about jobs and steps, task types, reruns and cron runs.
+---
+
 # Tasks
 
 Most operations in Wodby run as tasks.
@@ -23,7 +28,7 @@ A task has the following information:
 
 Tasks initiated through MCP show an `MCP` label. The `MCP only` filter narrows task history to those operations.
 Task details can include the authorizing user, credential ID, client labels, initiating tool, and request ID.
-New OAuth-initiated tasks also link to their agent connection. Revoking the connection does not erase task history.
+OAuth-initiated tasks also link to their agent connection. Revoking the connection does not erase task history.
 Client names and versions are self-reported, not verified model identities. Missing attribution means unknown,
 not necessarily human activity.
 
@@ -51,10 +56,15 @@ You can optionally force a rerun. In that mode, user-facing errors are treated a
 
 Some tasks are created by other tasks rather than directly by a user. For example, creating an app usually triggers a deployment task, and sometimes a build task as well.
 
+## Cron runs
+
+Task lists hide cron-job runs by default, because a frequent schedule creates a task for every run. Select `cron` next to
+the `Name` column heading to show them. See [Cron runs in task lists](apps/cron.md#cron-runs-in-task-lists).
+
 ## Silent task
 
-Some immediate tasks are silent. They are still recorded, but they may not appear in the main tasks widget because they are not important enough to interrupt the normal activity stream.
+Some immediate tasks are silent. They are still recorded, but they may not appear in the main tasks widget.
 
 ## System jobs and steps
 
-Rarely, a task can fail because of an internal system job or step that is not shown in the regular task graph. If that happens, [contact support](support.md).
+Rarely, a task can fail in a job or step that the task graph does not show. If that happens, [contact support](support.md).

@@ -1,14 +1,21 @@
-# Redis stack documentation
+---
+description: Run Redis on Wodby 1, configure it with environment variables and connect from the same server or from outside through a published port.
+---
+
+# Redis stack guide
 
 Redis can be configured with the following [environment variables](https://github.com/wodby/redis#environment-variables)
 
 ## Connecting to redis
 
-If you want to access redis from the same server you can access it as:
+To access Redis from another instance on the same server, use the `Internal hostname` from `[Instance] > Stack > [Redis service]`:
 
 ```
-redis://default:[redis-pass]@[app-instance-uuid].redis:6379
+redis://default:[redis-pass]@redis.[app-instance-uuid]:6379
 ```
+
+!!! warning "Infrastructure 7"
+    On Infrastructure 7, instances can't connect to each other through their internal hostname. Publish the Redis port and connect to it as shown below. See [Connections between instances](../../infrastructure/index.md#connections-between-instances).
 
 If you're accessing redis externally, you should expose redis port dynamically via node and connect as following:
 
@@ -19,6 +26,15 @@ redis://default:[redis-pass]@[node-ip]:[dynamic-node-redis-port]
 ## Changelog
 
 This changelog is for Redis stack on Wodby, to see image changes see tags description on [repository page](https://github.com/wodby/redis/releases).
+
+### 3.3.9
+
+- ⬆️ Redis 8.4.8, 8.2.11, 7.4.12
+- 🏔️ [Alpine Linux updates](https://alpinelinux.org/posts/alpine-3.21.10-3.22.8-3.23.8-3.24.4-released/) for Redis
+
+### 3.3.8
+
+🏔️ [Alpine Linux security updates](https://alpinelinux.org/posts/Alpine-3.21.9-3.22.7-3.23.7-3.24.3-released.html) for Redis
 
 ### 3.3.7
 

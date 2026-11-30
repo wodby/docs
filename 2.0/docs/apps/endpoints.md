@@ -1,3 +1,8 @@
+---
+title: Application endpoints
+description: Manage the endpoints of an app environment in Wodby, including domains, redirects, TLS certificates, HTTP settings, auths and published ports.
+---
+
 # Endpoints
 
 Endpoints are the public or private entry points to your app services. They consist of HTTP domains, redirects, and
@@ -7,12 +12,13 @@ From `Apps > [App] > [Environment] > Endpoints` you can manage:
 
 - `Domains`
 - `Ports`
-- `Settings` for HTTP routes and published ports
-- `Auths`
 - `Redirects`
+- `Basic auth`
+- `Private App Access`, see [Private App Access](access.md)
+- `Settings` for HTTP routes and published ports
 
-Domains and redirects are stored as routes behind the scenes, so API, CLI, task, and infrastructure documentation may
-still use the term _route_. The dashboard separates them by what users configure.
+The API, CLI, task logs, and infrastructure documentation call both domains and redirects _routes_. The dashboard
+separates them by what users configure.
 
 To temporarily replace enabled public HTTP and HTTPS routes with a fixed `503 Service Unavailable` response, use
 [app environment maintenance mode](maintenance.md).
@@ -80,9 +86,8 @@ Changing the main app service retargets this existing root technical route to th
 endpoint. The hostname, certificate, and route settings stay with the route. This does not change which route is the
 app environment's `Main` route.
 
-Wodby automatically issues and renews Let's Encrypt certificates for these technical routes. Certificate validation for
-technical routes uses Wodby-managed DNS records, so the certificate can be issued before the app service itself is
-serving traffic.
+Wodby automatically issues and renews Let's Encrypt certificates for these technical routes. The certificate can be
+issued before the app service itself is serving traffic.
 
 Technical routes are managed by Wodby. You can disable one to stop serving it, but you cannot retarget it, change its
 generated hostname or path, or delete it. Wodby removes generated routes when the underlying endpoint structure no
@@ -132,6 +137,9 @@ deployment. An unattached or incorrectly routed hostname does not fail the deplo
 errored state. You can also delete a custom domain or redirect while its app environment is errored, so a bad hostname
 never blocks cleanup.
 
+On paid plans, Wodby also checks custom domains from outside once a minute and alerts you when one stops answering. See
+[uptime checks](uptime-checks.md).
+
 Deleting a custom domain or redirect also removes its route-specific HTTP settings and authentication scope. Reusable
 organization-level custom certificates remain available until you delete them separately.
 
@@ -152,20 +160,19 @@ The main route and the main app service are separate choices. The main route det
 the app, while the main app service determines where the root Wodby technical hostname sends traffic.
 
 An enabled main route remains main until it becomes unavailable or you explicitly replace it. A custom main route can
-also be deleted; a Wodby-generated technical route cannot. Wodby also preserves a valid primary route for an endpoint
-instead of replacing it during routine reconciliation.
+also be deleted; a Wodby-generated technical route cannot. A valid primary route for an endpoint likewise stays
+primary until it becomes unavailable or you replace it.
 
 When the selected main or primary route becomes unavailable, Wodby chooses a replacement. Enabled custom routes are
 preferred over generated technical routes only when such a replacement is necessary.
 
 ## TLS certificates
 
-Wodby can issue TLS certificates for endpoint routes. For public docs, treat [Let's Encrypt](https://letsencrypt.org/) as the supported issuer for managed certificate flows today. Wodby automatically renews Let's Encrypt certificates before they expire.
+Wodby can issue TLS certificates for endpoint routes. Managed certificates are issued by [Let's Encrypt](https://letsencrypt.org/). Wodby automatically renews Let's Encrypt certificates before they expire.
 
-For generated technical routes, Wodby validates certificates through managed DNS. Custom route certificates are
-validated through the public HTTP route. Before contacting Let's Encrypt, Wodby publishes a temporary challenge and
-checks that the hostname returns its exact challenge response. DNS resolution by itself, or an unrelated successful
-HTTP response from another server, is not enough.
+For generated technical routes, Wodby validates certificates through DNS. Custom route certificates are validated
+through the public HTTP route: the hostname must return Wodby's exact challenge response. DNS resolution by itself, or
+an unrelated successful HTTP response from another server, is not enough.
 
 A custom hostname can be proxied through Cloudflare or another reverse proxy. It is considered attached when requests
 to `/.well-known/acme-challenge/*` are forwarded to the Wodby route and return Wodby's challenge response. The public
@@ -178,7 +185,7 @@ New managed certificates have a `Pending` status until Wodby verifies the route 
 certificate. A requested issuer of `Let's Encrypt` does not by itself mean that a certificate has already been issued.
 If public DNS does not resolve, the route reports `Awaiting DNS`. If DNS resolves but the exact challenge does not reach
 Wodby, it reports `Not connected`. The separate certificate task fails, while the certificate remains `Pending` and
-Wodby retries pending routes hourly. This does not fail an application deployment or change the app environment status.
+Wodby retries pending routes automatically. This does not fail an application deployment or change the app environment status.
 Infrastructure errors are reported separately as `Error`.
 
 After fixing DNS or proxy routing, open the route and select `Reconcile certificate` to check attachment immediately
@@ -208,10 +215,8 @@ provide:
 - the server certificate and intermediate certificates in PEM format
 - the matching unencrypted private key in PEM format
 
-The certificate input can contain the leaf certificate and its intermediate chain in one text value. The order does not
-matter: Wodby identifies the leaf by matching it to the private key and stores the chain in the correct order. You may
-include a self-signed root certificate, but Wodby removes it because TLS servers normally send the leaf and
-intermediates, not the trusted root.
+The certificate input can contain the leaf certificate and its intermediate chain in one text value, in any order.
+You may include a self-signed root certificate; Wodby leaves it out of the chain it serves.
 
 Accepted private keys are:
 
@@ -269,15 +274,15 @@ issuer of `Let's Encrypt` does not by itself mean that a certificate has been is
 from deployment status: a route can exist and the app can be healthy while its custom hostname is still waiting for
 DNS or points to another origin.
 
-When [App Access](access.md) is configured, the provider owns the selected endpoints' connection path. Wodby suppresses
-ordinary public routes in the selected scope and uses the Access primary hostname as the app environment's canonical
-address. The Domains and Redirects lists show the effective Access hostname; Cloudflare Protected and Tailscale use
-provider-facing hostnames, while Cloudflare Private network reuses the suppressed Wodby technical hostname. Routes that
-target the same app port share one Access hostname. With Selected endpoints scope, routes for unselected endpoints
-remain public.
+When [Private App Access](access.md) is configured, the provider owns the selected endpoints' connection path. Wodby
+suppresses ordinary public routes in the selected scope and uses the Access primary hostname as the app environment's
+canonical address. The Domains and Redirects lists show the effective Access hostname; Cloudflare Protected and
+Tailscale use provider-facing hostnames, while Cloudflare Private network reuses the suppressed Wodby technical
+hostname. Routes that target the same app port share one Access hostname. With Selected endpoints scope, routes for
+unselected endpoints remain public.
 
 The `private` flag on a port does not create a Cloudflare or Tailscale endpoint by itself. Private ports without an
-explicit App Access configuration remain reachable only through internal Kubernetes networking.
+explicit Private App Access configuration remain reachable only through internal Kubernetes networking.
 
 <a id="route-settings"></a>
 
@@ -310,15 +315,47 @@ Supported route settings are:
 | `backend_request_timeout` | Gateway API duration such as `30s`, `5m`, or `1h`; `0s` disables the timeout |
 | `rate_limit_per_ip` | positive request count per period, such as `300/minute`; each client IP has a separate limit |
 | `rate_limit_total` | positive request count per period, such as `1000/second`; all clients share the route limit |
+| `origin_access` | `any` (default) or `cloudflare`; see [Origin access](#origin-access) |
 
-Domains support every setting in this table. Redirects support `https_redirect`, `no_index`, and `hsts`; settings that
-depend on an application backend are not available for redirects. Domain and redirect options are grouped separately
-when you select an override target.
+Domains support every setting in this table. Redirects support `https_redirect`, `no_index`, `hsts`, and
+`origin_access`; settings that depend on an application backend are not available for redirects. Domain and redirect
+options are grouped separately when you select an override target.
 
 ### HTTPS redirect
 
 With `https_redirect` set to `true`, the gateway redirects plain HTTP requests to HTTPS. With `false`, a domain that has
 a TLS certificate serves the app over both HTTP and HTTPS, with the same settings and basic authentication.
+
+### Origin access
+
+Origin access controls who can connect to a domain over HTTPS. With the default, `any`, every client can connect. With
+`cloudflare`, the domain accepts HTTPS only from Cloudflare, so visitors and bots that find your cluster's IP address
+cannot bypass Cloudflare's firewall, rate limiting, and bot rules. Direct requests are refused before they reach your
+app, including your own requests for debugging.
+
+Before you set `cloudflare`:
+
+- Proxy the domain through Cloudflare (orange cloud) with the SSL/TLS encryption mode **Full** or **Full (strict)**.
+- Turn on **global** Authenticated Origin Pulls for the Cloudflare zone, which uses Cloudflare's own certificate.
+  Zone-level and per-hostname Authenticated Origin Pulls with your own certificate are not supported.
+- Keep `https_redirect` set to `true`. Wodby rejects `cloudflare` when HTTPS redirect is turned off, because the app
+  would also answer plain HTTP requests that do not come through Cloudflare.
+
+If the domain is not proxied by Cloudflare or Authenticated Origin Pulls is off, the domain stops working for everyone.
+To recover, set origin access back to `any`.
+
+Origin access applies to the whole domain, so every path of the same domain must use the same value. Set it on each
+domain that is proxied by Cloudflare rather than as an app environment default: an environment default also applies
+to the environment's technical domains, which Cloudflare does not proxy, so they would become unreachable.
+
+Origin access needs app-managed routing, which app environments get through
+[routing deployments](deploys.md#routing-deployments) on clusters with infrastructure version `4.0.0` or newer. An app
+environment that still uses legacy routing, for example one that has not finished `Migrating routing`, rejects
+`cloudflare`.
+
+The domain keeps answering plain HTTP with a redirect to HTTPS, and Let's Encrypt certificates keep renewing. Until
+the domain has its first TLS certificate, Wodby does not serve the app on it. Cloudflare's certificate proves that a
+request comes through Cloudflare, not that it comes from your Cloudflare account.
 
 ### Request rate limits
 
@@ -333,8 +370,8 @@ Routes have no rate limit unless you set one. Set a limit as an app environment 
 domain-specific value when one endpoint needs a different limit. A service port can also declare a default for its
 routes.
 
-These are local Envoy Gateway limits. Each route and each Envoy data-plane replica maintains its own counters, so
-`rate_limit_total` is not one combined quota for the whole app environment or cluster. With multiple gateway replicas,
+Limits are counted separately for each route and each gateway replica, so `rate_limit_total` is not one combined
+quota for the whole app environment or cluster. With multiple gateway replicas,
 the effective traffic capacity can be higher than the configured value. The per-IP limit uses the client address after
 the configured proxy chain is processed; clients sharing a NAT address also share one limit.
 
@@ -345,8 +382,7 @@ the configured proxy chain is processed; clients sharing a NAT address also shar
 timeout cannot be longer than a finite request timeout.
 
 App environments use a `request_timeout` of `0s` by default, so requests have no total time limit. The gateway still
-closes requests that stop sending or receiving data. Existing app environments switch to it on their next deployment,
-unless you set a different app environment value.
+closes requests that stop sending or receiving data.
 
 A finite `request_timeout` also covers the time the gateway takes to send the whole response, so it cuts off downloads
 and streamed responses that take longer, for example a large file sent to a slow connection. Use `0s` for long-lived
@@ -386,9 +422,9 @@ needing redeploy.
 !!! note "Legacy ingress settings"
     Older clusters that still use Ingress Nginx may expose legacy ingress annotation settings. Envoy Gateway clusters use the route settings above. Kubernetes annotations are still available separately where service or stack templates support Kubernetes resource annotations.
 
-## Auths
+## Basic Auth
 
-The `Auths` screen manages HTTP basic authentication for the environment's domains and redirects.
+The `Basic auth` screen manages HTTP basic authentication.
 
 Each auth entry protects one of three scopes:
 
@@ -426,12 +462,12 @@ checks its own HTTP basic authentication, such as Solr, should not be behind a W
 Some services ask Wodby to protect their public web interface because it has no login of its own or exposes sensitive
 data, for example Mailpit, phpMyAdmin, Adminer, pgAdmin, Prometheus, Dagster, the Spark master, 3X UI and Gotenberg.
 When such a service is added to an environment, Wodby creates an auth entry for that service with its own generated
-password. The Auths list tags these entries `Service default`. A stack can turn the default off for one of its
+password. The `Basic auth` list tags these entries `Service default`. A stack can turn the default off for one of its
 services, and you can turn it on or off per service in the new app form. Removing the entry makes the service public
 again.
 
-Requests between services in the same environment do not pass through Wodby's gateway and need no password. Health
-checks and certificate validation are not affected either.
+Services in the same environment reach each other directly and need no password. Health checks and certificate
+validation are not affected either.
 
 ### Copies and previews
 
@@ -471,10 +507,15 @@ On clusters with Wodby infrastructure version `4.0.0` or newer, TCP publishing r
 capability and UDP publishing requires its `UDPRoute` capability. Some provider-managed Gateway API installations use
 the Standard channel, which can support Wodby's HTTP/HTTPS routing without these optional route types. When a protocol
 is unavailable, the port page explains the limitation and prevents the port from being published. You can review the
-detected capabilities under `Clusters > [Cluster] > Infrastructure > Operations`; see
+detected capabilities under `Clusters > [Cluster] > Infrastructure > Overview`; see
 [Gateway API compatibility](../clusters/infrastructure.md#gateway-api-compatibility) for details.
 
-Wodby assigns the public port automatically from the cluster-wide range `31222`-`32222`. The first available port in that range is used.
+Wodby assigns the public port automatically from the cluster-wide range `31222`-`32222`.
+
+On [K3s](../clusters/k3s.md) clusters and [single-node clusters](../clusters/managed.md#single-node-clusters), a TCP port
+and a UDP port can share a public port number, which software such as a RustDesk server needs. When you publish a port
+whose counterpart on the same endpoint, with the same port number and the other protocol, is already published, it gets
+the same public port. On other clusters, every published port gets its own number.
 
 On regular managed Kubernetes clusters, published ports are exposed through the cluster load balancer. In single-node managed clusters that use direct node traffic instead of a load balancer, Wodby manages the node firewall rules for this published-port range.
 

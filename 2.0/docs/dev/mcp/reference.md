@@ -1,3 +1,7 @@
+---
+description: Technical reference for the Wodby MCP server, covering transport, authentication, response handling, diagnostic logs and container commands.
+---
+
 # MCP technical reference
 
 For client setup and a first request, start with [MCP](../mcp.md). This reference covers custom integrations,
@@ -47,14 +51,16 @@ the Dashboard. Sign in, choose the organization to grant, and approve the reques
 
 Wodby currently exposes these MCP OAuth scopes:
 
-- `mcp:read` for discovery, diagnostics, deployment status, task status, bounded metrics, pod status, and logs.
+- `mcp:read` for discovery, diagnostics, deployment status, task status, bounded metrics, pod status, Kubernetes
+  events, and logs.
 - `mcp:operate` for task-backed operations such as deployments, builds, backups, cron runs, app service actions, and
   task repeats.
-- `mcp:exec` for [container commands](#container-commands), where enabled. This is a separate, explicit OAuth grant.
+- `mcp:exec` for [container commands](#container-commands), where enabled, and for handing a task to Wodby Agent in a
+  development workspace. This is a separate, explicit OAuth grant.
 - `mcp:configure` for settings, metadata, stack configuration, and resource configuration.
 - `mcp:provision` for creating infrastructure and resource objects.
 - `mcp:destructive` for deletes, cancellations, destructive imports, and high-impact upgrades.
-- `mcp:sensitive` for submitting secret or credential values. Submitted secrets are omitted from resource summaries; logs can still contain sensitive text.
+- `mcp:sensitive` for submitting secret or credential values and for getting backup download links. Submitted secrets are omitted from resource summaries; logs can still contain sensitive text.
 
 New connections default to `mcp:read` unless the client explicitly requests other scopes. Review the client, organization,
 and requested permissions before approving. Existing grants keep their permissions.
@@ -118,6 +124,9 @@ runtime state.
   entries have `messageTruncated`. Use the task-log download in the Dashboard when inline limits are insufficient.
 - `collectionComplete=false` means more logs may arrive. A retrieval error is missing evidence, not an empty log.
 - Discover the workload, container, and pod with `get_app_service_pods`, then use `get_app_service_logs`.
+- When a pod isn't ready or a container restarted, `get_app_environment_events` usually says why, for example
+  insufficient cluster resources, a failed health check, or an image that can't be pulled. Kubernetes keeps events for
+  a limited time, so an empty result for an older failure means the evidence expired, not that nothing happened.
   Set `previous=true` for the preceding terminated container. Reads are limited to 200 lines and 64 KiB.
 - Each application-log read records a `read_app_service_logs` access task. Its completion does not mean the read
   succeeded or the application is healthy. Reuse the returned `podUid` as `pod_uid` to pin subsequent reads to the

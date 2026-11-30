@@ -1,4 +1,8 @@
-# OpenSMTPD stack documentation
+---
+description: Send email from Wodby 1 with the OpenSMTPD stack, test delivery from the command line and relay mail through a third-party SMTP service.
+---
+
+# OpenSMTPD stack guide
 
 !!! warning "No delivery guarantee"
     If you're using a server from a public cloud there's a good chance that its IP is already compromised and blacklisted by major mail services, hence your emails will not be delivered or will land in the spam folder. We strongly recommend using OpenSMTPD [in pair with a third-party SMTP services](#integration-with-third-party-smtp-services)
@@ -33,6 +37,10 @@ OpenSMTPD can be configured with the following [environment variables](https://g
 ## Changelog
 
 This changelog is for OpenSMTPD stack on Wodby, to see image changes see tags description on [repository page](https://github.com/wodby/opensmtpd/releases).
+
+### 2.1.7
+
+🏔️ [Alpine Linux security updates](https://alpinelinux.org/posts/Alpine-3.21.9-3.22.7-3.23.7-3.24.3-released.html) for OpenSMTPD
 
 ### 2.1.6
 

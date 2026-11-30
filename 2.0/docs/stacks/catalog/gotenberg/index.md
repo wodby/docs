@@ -1,4 +1,8 @@
-# Gotenberg
+---
+description: Run Gotenberg 8 on Wodby with the Gotenberg catalog stack to convert web pages, HTML and office documents to PDF for applications in the same app.
+---
+
+# Gotenberg stack guide
 
 The Wodby Gotenberg catalog stack runs Gotenberg 8 for converting web pages, HTML, and office documents to PDF. The
 current service definition and version choices are documented in
@@ -28,13 +32,13 @@ When the Wodby 1 migration CLI maps `athenapdf` to `gotenberg`, it:
 
 ### Drupal
 
-For Drupal 10.3 and Drupal 11, use the contributed
+For Drupal, use the contributed
 [Gotenberg module](https://www.drupal.org/project/gotenberg). It includes a Gotenberg client and an Entity Print
 backend, but it does not convert configuration or custom code from the older
 [Athena PDF API module](https://www.drupal.org/project/athenapdf_api).
 
 ```bash
-composer require 'drupal/gotenberg:^1.0'
+composer require drupal/gotenberg
 ```
 
 The Drupal module stores its base URL in Drupal configuration and does not read `GOTENBERG_ENDPOINT` automatically.
@@ -66,7 +70,7 @@ Do not copy `GOTENBERG_HTTP_AUTH_USERNAME` or `GOTENBERG_HTTP_AUTH_PASSWORD` fro
 were Drupal module settings. The module does not read them, and they are not Gotenberg 8 server configuration names.
 
 Wodby protects Gotenberg's public domain with basic auth by default, with a password you reveal on the environment's
-`Endpoints > Auths` page. Services inside the app call Gotenberg directly and need no credentials. Clients outside the
+`Endpoints > Basic auth` page. Services inside the app call Gotenberg directly and need no credentials. Clients outside the
 environment send the username and password of that entry.
 
 Do not also enable Gotenberg's own API basic authentication (`GOTENBERG_API_BASIC_AUTH_USERNAME` and

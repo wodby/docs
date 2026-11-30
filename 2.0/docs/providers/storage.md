@@ -1,3 +1,7 @@
+---
+description: Storage providers let Wodby send app and database backups to Wodby Blob Storage or a connected object storage service. Supported providers.
+---
+
 # Storage providers
 
 Storage providers expose the `storage` type. Use this group when you want Wodby to send backups to an object storage service, either through Wodby Blob Storage or a connected third-party storage provider.
@@ -32,6 +36,7 @@ Wodby stores backup archives in the selected bucket or container. It does not us
 | [Cloudflare](cloudflare.md#r2) | R2 |
 | [Backblaze](backblaze.md#b2-cloud-storage) | B2 Cloud Storage |
 | [Wasabi](wasabi.md#object-storage) | Object storage |
+| [S3-compatible storage](s3-compatible.md#object-storage) | Any S3-compatible object storage, such as MinIO or Ceph |
 
 When a provider grants bucket-list permission, Wodby shows the available buckets as suggestions. Bucket discovery is a
 convenience rather than a requirement: you can enter the exact bucket or container name when credentials are scoped to

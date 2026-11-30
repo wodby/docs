@@ -1,3 +1,7 @@
+---
+description: Maintenance mode replaces the public HTTP routes of an app environment with a maintenance page while workloads keep running. How to turn it on and off.
+---
+
 # Maintenance mode
 
 App environment maintenance mode temporarily replaces enabled public HTTP and HTTPS routes with a Wodby maintenance
@@ -18,10 +22,10 @@ The maintenance status moves from `Off` to `Enabling` while Wodby applies the ro
 the public edge confirms it. The app environment keeps its normal lifecycle status, such as running, deploying, awaiting,
 or errored. Environment headers and lists show a separate maintenance badge.
 
-Enabling maintenance mode requires a non-infrastructure app environment with ready platform-managed routing. You can
-change maintenance mode while the environment is running, awaiting a deployment, errored, or deploying. The cluster must
-support the direct-response routing capability used for the fixed page. If the capability is unavailable, the
-dashboard leaves maintenance mode off and explains the requirement.
+Enabling maintenance mode requires a non-infrastructure app environment whose routing is managed by Wodby. You can
+change maintenance mode while the environment is running, awaiting a deployment, errored, or deploying. The cluster's
+routing must support serving the fixed page. If it does not, the dashboard leaves maintenance mode off and explains the
+requirement.
 
 ## Traffic behavior
 
@@ -37,16 +41,19 @@ The page is served at the public edge and does not depend on an application cont
 customized. Existing hostname and path matching, TLS certificates, HTTP-to-HTTPS redirects, and HTTP basic
 authentication remain in place.
 
+[Uptime checks](uptime-checks.md#when-checks-dont-run) don't run during maintenance mode, so the `503` status doesn't
+send an alert. Turning on maintenance mode ends an open outage without a recovery email.
+
 Maintenance mode also covers public redirect routes. A route configured to redirect to another destination returns
 the maintenance response until maintenance mode is disabled.
 
 The following traffic is not replaced:
 
 - routes marked private
-- routes suppressed because [App Access](access.md) publishes them through a protected or private provider path
+- routes suppressed because [Private App Access](access.md) publishes them through a protected or private provider path
 - published TCP or UDP ports
 
-With Selected endpoints App Access, any ordinary public routes outside the selected scope still receive the
+With Selected endpoints Private App Access, any ordinary public routes outside the selected scope still receive the
 maintenance response. Provider-managed protected or private endpoints continue using their normal provider path.
 
 ## Workloads, tasks, and billing
@@ -69,8 +76,7 @@ restores application backends to the public routes, then returns to `Off` after 
 Visitors may continue to receive the maintenance response during this transition.
 
 You can reverse a pending request. For example, select `Disable maintenance mode` while the status is `Enabling`, or
-select `Enable maintenance mode` while it is `Disabling`. Wodby finishes or supersedes the in-progress routing change
-and converges on the latest requested state.
+select `Enable maintenance mode` while it is `Disabling`. Wodby then applies the latest requested state.
 
 If a routing task fails, the requested and active states can differ. The dashboard continues to show `Enabling` or
 `Disabling` instead of reporting a completed change. Review the task logs, correct the routing or cluster problem, and
@@ -95,5 +101,5 @@ environment is not needed and its workloads should release compute and memory.
 
 - [App environments](environments.md)
 - [Endpoints](endpoints.md)
-- [App access](access.md)
+- [Private App Access](access.md)
 - [Deploys and routing deployments](deploys.md#routing-deployments)

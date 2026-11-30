@@ -1,3 +1,8 @@
+---
+title: Organizations
+description: An organization is the top-level scope in Wodby for users, teams, projects, shared defaults and billing. Members, invitations and settings.
+---
+
 # Organization
 
 ## Overview
@@ -19,21 +24,26 @@ Organization members have one of the following roles:
 - **Owners** have full access to all resources and billing
 - **Admins** have full access to all resources and can view, but not manage, billing
 - **Members** have access to resources in projects they are added to directly or through teams
-- **Support** users have read-only access across the organization
-- **Robot** users are internal automation users and are not assigned to teams or projects
 
 In the dashboard, organization-level administration is handled by owners and admins. Members typically work from project-scoped areas such as apps, clusters, databases, integrations, stacks, services, providers, and tasks.
 
 ## Invitation
 
-You can invite users by email whether they already have a Wodby account or not. The invitation link is valid for 3 days. If the invited person does not have an account yet, they are prompted to create one after opening the link.
+You can invite users by email whether they already have a Wodby account or not. An invitation sets the email address
+and the [organization role](#roles). The invitation link is valid for 3 days. If the invited person does not have an
+account yet, they are prompted to create one after opening the link.
+
+Give the new member access to teams and projects from their page, `Organization > Members > [Member]`. Teams can be
+set right away; project access can be added once the invitation is accepted.
 
 ## Organization navigation
 
 The organization area in the dashboard includes these sections:
 
-- `Members` to invite users, review membership status, and manage organization roles
+- `Members` to invite users, review membership status, manage organization roles, and see or change each member's
+  projects and teams
 - `Projects` to create projects, review project resources, and manage project access
+- `Project roles` to review the system project roles and manage your organization's custom roles
 - `Teams` to group users and reuse project access assignments
 - `Backups` to create organization-wide backup presets reused in app and database backup flows
 - `Certificates` to review issued certificates used by application routes and supported database resources
@@ -49,6 +59,8 @@ The organization area in the dashboard includes these sections:
 - invite users by email
 - review invitation and join status
 - change organization roles
+- see each member's project access, direct or through teams, and change their direct project roles
+- add members to teams, change their team roles, or remove them from teams
 - remove members when needed
 
 See [Access control](access-control.md) for how organization roles interact with project access.
@@ -70,29 +82,30 @@ See [Billing](pricing.md) for the current plan model and Wodby Cloud billing not
 
 ## Settings
 
-`Organization > Settings` manages defaults used when creating resources. From there you can change:
+`Organization > Settings` holds organization-wide settings in four tabs:
 
-- the default time zone
-- the default CI provider
-- the default container registry
-- the default build-image retention period
-- organization-wide termination protection
+- **General**: the default time zone, the default CI provider and the default container registry
+- **Builds**: the default build-image retention period
+- **Protection**: organization-wide termination protection
+- **Resource presets**: Wodby's and your organization's [resource presets](apps/scalability.md#resource-presets)
+
+Every member can open **Resource presets**. The other tabs are available to members who can view the whole
+organization.
 
 The CI and registry selectors include Wodby's built-in services and available organization-owned integrations of the
 corresponding type. Project-owned integrations cannot be used as organization defaults because they may not be
 available to apps in other projects.
 
-The selected CI and registry initialize new apps and new app environments. Each app environment stores CI as its Default CI
-for connected build sources and stores the registry as its environment-wide selection. Changing an organization default
-does not change existing app environments or historical builds. Public and cloned boilerplate sources use Wodby CI regardless
-of Default CI. The selections are retained when an app environment has no enabled service with build configuration, allowing
-a buildable service to be enabled or added later without changing the intended providers.
+The selected CI and registry become the starting CI and registry of new apps and new app environments. Changing an
+organization default does not change existing app environments or past builds. Public and cloned boilerplate sources
+use Wodby CI regardless of Default CI. An app environment keeps its CI and registry selections even when none of its
+services builds, so a buildable service enabled or added later uses them.
 
 Choose `Wodby CI` or `Wodby Container Registry (US)` to use the corresponding built-in service as the organization default.
 
 ### Build image retention
 
-In the **Wodby container registry settings** card, use **Auto-void images of unused builds for all apps older than** to
+In the **Builds** tab, use **Auto-void images of unused builds for all apps older than** to
 set the default retention period for app environments. Choose **Never**, **1 month**, **3 months**, **6 months**, or
 **1 year**. The default is **Never**, which disables automatic cleanup.
 
@@ -106,7 +119,8 @@ To set an override for one app environment, open `CI/CD > Builds > Settings` in 
 ### Termination protection
 
 Termination protection adds an organization-wide safeguard against destructive operations. It applies after the usual
-access and dependency checks, so disabling it does not grant anyone permission to delete resources.
+access and dependency checks, so disabling it does not grant anyone permission to delete resources. Change it in the
+**Protection** tab.
 
 Only an organization owner using an interactive session can change the setting. Enabling or strengthening protection
 takes effect without additional security confirmation. Weakening or disabling protection requires recent
@@ -155,7 +169,7 @@ From there you can:
 
 ## Single Sign-On
 
-Organization owners and admins can configure Single Sign-On providers for the organization. Enabling providers and
+Organization owners can configure Single Sign-On providers for the organization, and admins can view them. Enabling providers and
 signing in with organization SSO require an active paid subscription.
 
 SSO lets users sign in through your identity provider, such as Okta, Microsoft Entra ID, Google Workspace, GitHub, Auth0, ZITADEL, Keycloak, or a SAML identity provider. It is currently an additional sign-in option and does not disable existing sign-in methods or API keys.

@@ -1,9 +1,13 @@
+---
+description: Integrations are reusable connections between Wodby and third-party services such as cloud accounts, Git providers, SMTP relays and registries.
+---
+
 # Integrations
 
 Integrations are reusable connections between Wodby and third-party services. You create an integration from a [provider](../providers/index.md), choose an owner, and then use sharing when the integration should be available to additional projects.
 
 An integration can represent a cloud account, a Git provider connection, an SMTP relay, a registry account, an
-Application Access connection, a private-network node, or a set of provider-managed environment variables.
+Private App Access connection, a private-network node, or a set of provider-managed environment variables.
 
 ## When to use integrations
 
@@ -13,7 +17,7 @@ Use integrations when:
 - you want to reuse the same credentials or connection across multiple apps or projects
 - you want provider-backed environment variables instead of repeating raw values manually
 
-In the dashboard, the integration creation form has an `Owner` selector. Choose `Organization <organization>` for an organization-owned integration or `Project <project>` for a project-owned integration. Use the integration's `Sharing` page later when other projects need `Read/Use` or `Modify/Delete` access. Eligible canonical OAuth integrations can also be [shared with another Wodby organization](organization-sharing.md) through an owner-approved invitation.
+In the dashboard, the integration creation form has an `Owner` selector. Choose `Organization <organization>` for an organization-owned integration or `Project <project>` for a project-owned integration. Use the integration's `Ownership` page later when other projects need `Read/Use` or `Modify/Delete` access. Eligible canonical OAuth integrations can also be [shared with another Wodby organization](organization-sharing.md) through an owner-approved invitation.
 
 If you are unsure about the difference between providers and integrations, start with [Provider vs integration](providers-vs-integrations.md).
 
@@ -35,7 +39,7 @@ Each integration exposes one or more [types](types.md). The type-specific overvi
 - [CI providers](../providers/ci.md) for build and deployment pipelines
 - [Registry providers](../providers/registry.md) for container image registries
 - [SMTP providers](../providers/smtp.md) for outbound mail relays
-- [Application Access providers](../providers/access.md) for identity-protected or private-network HTTP access
+- [Private App Access providers](../providers/access.md) for identity-protected or private-network HTTP access
 - [VPN providers](../providers/vpn.md) for persistent service-managed private-network nodes
 - [Variable integrations](variable.md) for reusable provider-backed environment variables
 
@@ -48,9 +52,7 @@ An integration can have a primary [environment type](../apps/environment-types.m
 - `Any environment type` allows the integration to be used by app environments and resources of every type.
 - `Restricted` allows only the selected environment types.
 
-The primary type is descriptive and must be included when a restricted policy is used. The same fixed type list is
-used for clusters, managed databases, backup presets, and app environments, so policies do not depend on custom
-organization-level environment records.
+The primary type is descriptive and must be included when a restricted policy is used.
 
 ### Add kinds to an existing integration
 
@@ -58,8 +60,8 @@ When a provider supports more than one kind, you can open the integration's **Ed
 Existing kinds stay selected and cannot be removed. Create another integration when you need a narrower set of kinds,
 different credentials, or a different permission scope.
 
-The dashboard submits the integration details, selected kinds, and changed credential fields as one update. If any part
-is invalid, none of the changes are saved.
+The integration details, selected kinds, and changed credential fields are saved together. If any part is invalid,
+none of the changes are saved.
 
 Most new kinds become available immediately. AWS, GCP, and Azure integrations also start a read-only permission test.
 GCP and Azure OAuth integrations may first start a provider setup task; only the new kinds remain in **Activating**
@@ -108,7 +110,7 @@ Depending on the provider and type, integrations can be used for:
 - External container registries
 - Backup storage destinations
 - CI/CD workflows
-- Protected app access through Cloudflare or Tailscale
+- Private App Access through Cloudflare or Tailscale
 - Tailscale Node services that join a tailnet as persistent workloads
 
 ## Related pages

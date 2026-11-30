@@ -1,3 +1,7 @@
+---
+description: Invite another Wodby organization to use an existing OAuth integration without reconnecting the account or copying its credentials.
+---
+
 # Share an OAuth integration with another organization
 
 OAuth providers may allow a third-party account or installation to be connected to Wodby only once. Instead of
@@ -28,7 +32,7 @@ relationship.
 As an owner of the source organization:
 
 1. Open the OAuth integration.
-2. Go to `Sharing`.
+2. Go to `Ownership`.
 3. In `Share OAuth integration with another organization`, enter the target organization's exact machine name.
 4. Click `Send invitation`.
 
@@ -38,7 +42,7 @@ target is eligible, its owners receive an email with a review link. Repeated inv
 suppressed for at least 24 hours.
 
 Pending invitations are deliberately not shown to the sender. The target organization appears on the source
-integration's `Sharing` page only after one of its owners accepts.
+integration's `Ownership` page only after one of its owners accepts.
 
 ## Review an invitation
 
@@ -52,14 +56,13 @@ As an owner of the invited organization:
 
 Invitations expire after seven days. Declining an invitation does not notify the source organization.
 
-Acceptance creates an organization-owned integration in the invited organization. Use its normal `Sharing` page if
+Acceptance creates an organization-owned integration in the invited organization. Use its normal `Ownership` page if
 specific projects in that organization need access.
 
 ## Credential ownership and revocation
 
 Wodby does not copy OAuth tokens, provider installation IDs, keys, or other credential material to the invited
-organization. The new integration is a local handle, and Wodby validates the accepted relationship whenever it uses
-the source credentials.
+organization. The invited organization's integration can use the source credentials only while the share is active.
 
 The source organization remains responsible for the provider connection. After an invitation is accepted, Wodby
 freezes user-driven changes to the canonical integration while another organization depends on it. Its metadata,
@@ -70,7 +73,7 @@ renewal does not interrupt the invited organization.
 The invited owner should accept only when they trust the source organization to maintain the provider connection and
 coordinate any later change that requires revocation.
 
-Source owners can see accepted organizations on the canonical integration's `Sharing` page and revoke access at any
+Source owners can see accepted organizations on the canonical integration's `Ownership` page and revoke access at any
 time. Revocation takes effect immediately: the local integration is disabled and existing references can no longer
 perform credential-backed operations. The invited organization keeps ownership of its references and can replace
 them with another integration.

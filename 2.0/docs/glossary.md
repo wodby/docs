@@ -1,3 +1,7 @@
+---
+description: Definitions of Wodby terms such as app, app environment, app service, endpoint, integration, backup preset and preview environment.
+---
+
 # Glossary
 
 ## App
@@ -8,11 +12,6 @@ The top-level application object in Wodby. All app environments of the same app 
 
 One isolated, deployed copy of an app. Each app environment has a fixed environment type and its own services, routes,
 builds, and configuration.
-
-## Application Access
-
-An app environment setting that publishes the entire app or selected HTTP endpoints through a supported access provider
-while suppressing the corresponding ordinary public routes.
 
 ## App service
 
@@ -33,13 +32,13 @@ A network entry point exposed by an app service. In practice, endpoints back HTT
 ## Environment type
 
 A fixed deployment classification chosen from `prod`, `staging`, `test`, `dev`, or `feature`. App environments,
-clusters, databases, integration policies, and backup presets use the same enum.
+clusters, databases, integration policies, and backup presets use the same types.
 
 ## Integration
 
 A configured connection to a third-party service, created from a provider.
 
-## K3S
+## K3s
 
 A lightweight Kubernetes distribution used for self-hosted clusters connected from your own server.
 
@@ -63,6 +62,11 @@ deleted when the pull request closes or has been idle for a configured period.
 ## Primary route
 
 The default HTTP route for a specific app service endpoint.
+
+## Private App Access
+
+An app environment setting that publishes the entire app or selected HTTP endpoints through a supported access provider
+while suppressing the corresponding ordinary public routes.
 
 ## Project
 

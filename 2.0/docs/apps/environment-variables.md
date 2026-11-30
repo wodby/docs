@@ -1,3 +1,7 @@
+---
+description: How Wodby compiles environment variables for each app service from service, stack and integration sources, app overrides, secrets and reserved names.
+---
+
 # Environment variables
 
 Wodby compiles environment variables for each app service from its service and stack configuration, connected
@@ -63,8 +67,8 @@ show their plaintext values in the dashboard after they are saved.
 
 An environment variable that directly references a named service, stack, or app-service token automatically inherits
 the effective token's secret classification. This includes values that embed the named token in a larger string. If
-the token is secret, the complete resolved environment-variable value is stored in a Kubernetes Secret without also
-marking the environment variable as secret.
+the token is secret, the complete resolved environment-variable value is treated as secret without also marking the
+environment variable as secret.
 
 This automatic classification does not apply to sensitive literal values or structured references such as linked
 service tokens, integration variables, database passwords, certificates, or keys. The service or stack author must
@@ -86,17 +90,19 @@ Wodby adds the following runtime-only variables to every app-service container:
 | `WODBY_ENV_ID` | App environment ID |
 | `WODBY_ENV_NAME` | App environment machine name |
 | `WODBY_ENV_TYPE` | Environment type: `prod`, `staging`, `test`, `dev`, or `feature` |
-| `WODBY_HOSTS` | JSON array of route and active App Access hostnames accepted by the app environment |
-| `WODBY_PRIMARY_HOST` | Protected primary hostname when App Access is configured; otherwise the enabled `Main` route hostname |
-| `WODBY_PRIMARY_URL` | URL for `WODBY_PRIMARY_HOST`; protected App Access URLs use `https` |
+| `WODBY_HOSTS` | JSON array of route and active Private App Access hostnames accepted by the app environment |
+| `WODBY_PRIMARY_HOST` | Protected primary hostname when Private App Access is configured; otherwise the enabled `Main` route hostname |
+| `WODBY_PRIMARY_URL` | URL for `WODBY_PRIMARY_HOST`; protected Private App Access URLs use `https` |
+
+`WODBY_HOSTS`, `WODBY_PRIMARY_HOST`, and `WODBY_PRIMARY_URL` are set in containers that Wodby builds and in containers
+whose service asks for them with [`routeMetadata`](../services/workloads.md#route-hostnames). Databases, caches, and
+other ready-made services don't receive them.
 
 `WODBY_PRIMARY_HOST` and `WODBY_PRIMARY_URL` are present only when the app environment has a primary hostname. During an
-[App Access](access.md#primary-hostname) change, `WODBY_HOSTS` can temporarily contain both current and desired
+[Private App Access](access.md#primary-hostname) change, `WODBY_HOSTS` can temporarily contain both current and desired
 hostnames so the workload continues accepting traffic throughout the transition.
 
-Before the app-environment terminology change, `WODBY_ENV_NAME` contained the assigned organization environment record
-name. It now contains the app environment machine name. Code that needs deployment classification should use
-`WODBY_ENV_TYPE`, whose meaning is unchanged.
+Code that needs the deployment classification should use `WODBY_ENV_TYPE`, not `WODBY_ENV_NAME`.
 
 ### Legacy Wodby 2 variables
 

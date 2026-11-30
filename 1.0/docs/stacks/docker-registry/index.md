@@ -1,4 +1,8 @@
-# Docker registry stack documentation
+---
+description: Run a private Docker registry on Wodby 1 and use Redis as its layer metadata cache. Configuration variables and the stack changelog.
+---
+
+# Docker registry stack guide
 
 Add the following environment variables to use redis for layer metadata cache:
 ```
@@ -10,6 +14,14 @@ REGISTRY_REDIS_PASSWORD: [YOUR REDIS PASSWORD]
 You can acquire auto-generated redis password from `App > Stack > Redis` page.
 
 ## Changelog
+
+### 0.3.4
+
+⬆️ Redis 7.4.12
+
+### 0.3.3
+
+🏔️ [Alpine Linux security updates](https://alpinelinux.org/posts/Alpine-3.21.9-3.22.7-3.23.7-3.24.3-released.html) for Redis
 
 ### 0.3.2
 

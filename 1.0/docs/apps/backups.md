@@ -1,4 +1,8 @@
-# Backups
+---
+description: Back up and restore Wodby 1 instance databases and files, schedule automatic backups, mirror archives to external storage and read failure reports.
+---
+
+# Application backups
 
 Stacks that define database or file backup operations can create backups from
 `Instance > Backups`. The primary backup archive is stored on the same server
@@ -77,7 +81,9 @@ At 07:00 UTC Wodby evaluates every enabled database and file schedule
 independently. After allowing for normal task execution time, it emails the
 organization's owners and administrators when an enabled component has missed
 its most recent scheduled successful backup. The report links to the instance
-backup page and identifies the overdue component.
+backup page and identifies the overdue component. Each owner or administrator
+can turn these reports off for an organization under
+[Email notifications](../user/notifications.md).
 
 When investigating a report, inspect the backup task log and check server disk,
 memory, CPU, and connectivity. See [Troubleshooting](../troubleshooting.md#backup-failures).

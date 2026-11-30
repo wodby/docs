@@ -1,3 +1,7 @@
+---
+description: Release notes for the Wodby 1 WordPress stack, with the updated services and upgrade instructions to read before you upgrade an application.
+---
+
 # WordPress stack changelog
 
 This is the changelog for WordPress stack deployed via Wodby, for docker4wordpress changes see [GitHub releases page](https://github.com/wodby/docker4wordpress/releases).
@@ -6,6 +10,76 @@ This is the changelog for WordPress stack deployed via Wodby, for docker4wordpre
 - We strongly recommend backing up your database before upgrading your application stack if the new version contains MariaDB updates
 - During MariaDB upgrade we run `mysql-check` and
 `mysql-upgrade`. This operation may take a few minutes for big databases
+
+## 6.2.18
+
+- PHP 8.2–8.5:
+    - ⬆️ PHP 8.5.13, 8.4.28, 8.3.37, 8.2.36 with [security fixes](https://www.php.net/ChangeLog-8.php#8.5.13), including request smuggling into PHP-FPM and use-after-free bugs that can let an attacker run code on the server, also in Adminer
+    - 📜 Session upload progress is now off by default. With it on, these PHP releases refuse session setting changes at runtime, which many plugins and applications make. Set `PHP_SESSION_UPLOAD_PROGRESS_ENABLED=1` on the PHP service to turn it on again only if your application does not change session settings at runtime
+
+## 6.2.17
+
+- ⬆️ Vanilla WordPress 7.1.5
+- PHP 8.2–8.5:
+    - ⭐️ Added the sysvsem, sysvshm and sysvmsg extensions that ship with PHP. They let PHP processes in one container share locks, memory and message queues
+    - ⬆️ MongoDB extension 2.5.7 with security fixes in its bundled client libraries (CVE-2026-120954, CVE-2026-120678, CVE-2026-114655)
+    - ⬆️ Event extension 3.2.0, which fixes heap buffer overflows in `EventBuffer::read()`, `copyout()` and `pullup()`
+    - ⬆️ OpenTelemetry extension 1.5.0, which fixes a crash in instrumentation hooks
+    - ⬆️ Brotli extension 0.21.1
+    - ⬆️ ast extension 1.1.4
+    - 🐞 Fixed security issues in the PostgreSQL client library used by the `pgsql` and `pdo_pgsql` extensions: libpq 18.7 fixes 52 CVEs, including CVE-2026-6460, CVE-2026-6467, CVE-2026-14661 and CVE-2026-18447
+- ⬆️ MariaDB 11.8.10, 11.4.14, 10.11.20
+- ⬆️ Nginx 1.31.9, 1.30.7 with fixes for the [nginx2root](https://xint.io/blog/nginx2root-remote-code-execution) remote code execution vulnerabilities (CVE-2026-123007, CVE-2026-123633, CVE-2026-121810, CVE-2026-123634, CVE-2026-113425) and other [security issues](https://nginx.org/en/security_advisories.html)
+- ⬆️ Apache 2.4.71 with security fixes (CVE-2026-119618, CVE-2026-106023, CVE-2026-109163), also in Adminer
+- 🏔️ Alpine Linux updates for MariaDB, Nginx and Apache, including a zlib security fix (CVE-2026-4738)
+
+## 6.2.16
+
+- ⬆️ Vanilla WordPress 7.1.4
+- PHP 8.2–8.5:
+    - ⭐️ WordPress core can be installed in the `wp` subdirectory of the web root with `wp-content` next to it, as in Roots Bedrock. When `wp/wp-settings.php` exists, the generated configuration points `WP_SITEURL` to `/wp` and `WP_CONTENT_DIR` and `WP_CONTENT_URL` to the web root's `wp-content`, so Composer can update core without deleting themes and plugins. Projects with core in the web root are unchanged
+    - ⭐️ New `WP_DISALLOW_FILE_MODS` and `WP_AUTOMATIC_UPDATER_DISABLED` variables set `DISALLOW_FILE_MODS` and `AUTOMATIC_UPDATER_DISABLED`, for sites whose code cannot be changed from wp-admin
+    - 📜 PHP-FPM now gives running requests up to 20 seconds to finish when the container stops. Set `PHP_FPM_PROCESS_CONTROL_TIMEOUT` to change the limit, or `0` for the previous behavior
+    - 🐞 Fixed the OpenSSH [password authentication bypass](https://alpinelinux.org/posts/2026-11-05-openssh-password-authentication-bypass/). SSH password logins are off by default; update promptly if you set `SSHD_PASSWORD_AUTHENTICATION=yes`
+- Adminer:
+    - ⬆️ Adminer 6.3.0
+    - 📜 Adminer now runs on Alpine Linux with Apache and PHP-FPM instead of the Debian-based official PHP image. Default database settings, designs, plugins and PHP limits work as before
+- ⬆️ Redis 8.4.8, 8.2.11, 7.4.12
+- 🏔️ [Alpine Linux updates](https://alpinelinux.org/posts/alpine-3.21.10-3.22.8-3.23.8-3.24.4-released/) for Nginx, Apache and Redis
+
+## 6.2.15
+
+- PHP:
+    - 🐞 Fixed PHP 8.1 outgoing mail by correcting its default sendmail command
+    - ⬆️ gRPC extension 1.84.1 for PHP 8.2–8.5
+    - 🐞 Security backports for PHP 7.4.33, 8.0.30 and 8.1.34 fix CVE-2026-109618 and CVE-2026-109619
+    - 📜 These legacy PHP lines remain EOL. Their minimal backports disable session upload progress and terminate PHP workers immediately on memory allocation failure
+- Nginx:
+    - ⬆️ VTS module 0.2.7 with buffer-overflow, reporting and concurrency fixes
+    - ⬆️ ngx_brotli with Brotli 1.2.1
+- ⬆️ Adminer 6.2.0
+- 🐞 Fixed the [Brotli decoder security issue](https://github.com/google/brotli/releases/tag/v1.2.1) (CVE-2026-111497) in PHP 8.2–8.5, Apache and Adminer images
+- 🏔️ Alpine Linux updates for Nginx, including the Brotli decoder fix (CVE-2026-111497)
+
+## 6.2.14
+
+- 🏔️ [Alpine Linux security updates](https://alpinelinux.org/posts/Alpine-3.21.9-3.22.7-3.23.7-3.24.3-released.html) for PHP, Nginx, Apache, MariaDB, PostgreSQL, Redis, Memcached, OpenSMTPD and Varnish
+
+The MariaDB and PostgreSQL updates were added after the initial 6.2.14 release. If you already upgraded to 6.2.14, check the database images and apply the latest stack revision if needed. Contact support if the update is not offered.
+
+## 6.2.13
+
+- ⬆️ Vanilla WordPress 7.1.3
+- PHP:
+    - ⬆️ PHP 8.5.12, 8.4.27, 8.3.36, 8.2.35 with fixes for two critical remote code execution vulnerabilities (CVE-2026-109618, CVE-2026-109619)
+    - ⬆️ MongoDB extension 2.5.5 with BSON decoding security fixes (CVE-2026-106436, CVE-2026-106432, CVE-2026-112368)
+    - ⬆️ PIE 1.5.2
+- ⬆️ Nginx 1.31.8, 1.30.6
+- Varnish:
+    - 🐞 Objects matching `VARNISH_SECONDARY_STORAGE_CONDITION` are now stored in the secondary storage set by `VARNISHD_SECONDARY_STORAGE`, and all other objects in the main storage. Previously the condition had no effect and objects alternated between the two storages
+    - 📜 The `x-varnish-storage` response header is no longer added
+- ⬆️ Adminer 6.1.2
+- 🏔️ Alpine Linux updates for Nginx and Varnish, including a zlib security fix (CVE-2026-85091)
 
 ## 6.2.12
 
