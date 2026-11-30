@@ -37,7 +37,8 @@ Wodby creates clusters in UpCloud Managed Kubernetes.
 - [Recycle nodes](../clusters/kubernetes.md#worker-node-updates) creates new nodes with the same settings and node
   count, then drains and removes the old ones.
 - On a single-node cluster, both replace the node, so its public IP changes. Wodby updates the technical domains, but
-  custom domains with an A record to the old IP must be updated.
+  custom domains with an A record to the old IP must be updated. See
+  [Public IP changes](../clusters/managed.md#public-ip-changes).
 
 ### Tiers
 

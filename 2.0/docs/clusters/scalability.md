@@ -25,6 +25,9 @@ They always have one node, and the dashboard does not show scaling controls for 
 Kubernetes or Wodby Cloud cluster if you need cluster autoscaling or future node growth. Persistent Wodby Cloud
 clusters are never single-node.
 
+A scalable cluster with one node also keeps a stable public IP: its load balancer stays when the node is replaced,
+while a single-node cluster's IP [changes with its node](managed.md#public-ip-changes).
+
 ## Autoscaling
 
 Managed Kubernetes providers usually support a cluster autoscaler. You configure the minimum and maximum number of worker nodes, and the autoscaler adds or removes nodes as needed.
