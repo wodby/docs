@@ -61,6 +61,9 @@ The integration form asks for:
 - **Region**: the region the storage expects. Leave it empty to use `us-east-1`.
 - **Access Key ID** and **Secret Access Key**.
 
+To change the endpoint URL of an existing integration, enter the secret access key again. Wodby doesn't send a saved
+key to a new endpoint.
+
 Enter the exact bucket name when creating a backup or backup preset. To pick from existing buckets instead, add this
 statement to the policy:
 
