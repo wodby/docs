@@ -1,10 +1,10 @@
 ---
-description: How Wodby 1 applies operating-system and infrastructure security updates on your servers, and which ports to keep closed to the public internet.
+description: How to keep a Wodby 1 server's operating system up to date, which components Wodby updates, and which ports to keep closed to the public internet.
 ---
 
 # Server security
 
-When you connect a server, Wodby enables automatic operating-system security updates. Significant updates to the Linux kernel and Wodby-managed runtime components should be coordinated through [infrastructure maintenance](maintenance.md).
+You keep your server's operating system up to date. Wodby releases updates for the infrastructure components it installs, such as Agent and Edge. See [infrastructure maintenance](maintenance.md).
 
 * [Infrastructure maintenance](maintenance.md)
 * [Stacks maintenance](../stacks/maintenance.md)
@@ -13,5 +13,55 @@ We release unplanned updates to our infrastructure for all critical security upd
 
 !!! warning "Do not independently upgrade the container runtime or Kubernetes"
     Wodby infrastructure uses coordinated, pinned versions of Docker, Kubernetes, containerd, cri-dockerd, and networking components. Uncoordinated package upgrades can make existing applications unavailable.
+
+## Automatic security updates
+
+On Infrastructure 6, Wodby turned on automatic operating-system security updates when the server was connected.
+
+On Infrastructure 7, Wodby doesn't change the server's update settings. Many Ubuntu images install security updates automatically, while Debian images often don't. To check, run:
+
+```shell
+apt-config dump APT::Periodic::Unattended-Upgrade
+```
+
+If it prints nothing or `"0"`, turn automatic updates on, and answer **Yes** when asked:
+
+```shell
+sudo apt-get install unattended-upgrades
+sudo dpkg-reconfigure -plow unattended-upgrades
+```
+
+By default, automatic updates install packages from your distribution's own repositories, not Docker or Kubernetes, and don't reboot the server.
+
+## Install operating-system updates on Infrastructure 7
+
+You can install regular package updates at any time. Applications keep running while packages are updated.
+
+Infrastructure 7 locks Docker, containerd, kubelet, kubeadm and kubectl at the versions Wodby installed, so package upgrades skip them. cri-dockerd and the networking components aren't installed from packages.
+
+1. Check that the locked packages are listed:
+
+    ```shell
+    apt-mark showhold
+    ```
+
+    The output should include `containerd.io`, `docker-ce`, `docker-ce-cli`, `kubeadm`, `kubectl` and `kubelet`.
+
+2. Install the updates:
+
+    ```shell
+    sudo apt-get update
+    sudo apt-get upgrade
+    ```
+
+3. If a new kernel was installed, reboot the server during a maintenance window with `sudo reboot`. Kernel updates take effect only after a reboot. On Ubuntu, the file `/var/run/reboot-required` exists when an update needs one. All applications on the server are unavailable until it has started again, usually for a few minutes.
+4. Check that your applications are accessible over HTTP and HTTPS and that the server is healthy in the Dashboard.
+
+Wodby never reboots your server. Avoid updating or rebooting while a deployment or backup is running.
+
+!!! warning "Keep the locked versions"
+    Don't unlock the packages with `apt-mark unhold`, don't run `apt-get full-upgrade` or `apt-get dist-upgrade`, and don't turn swap back on. To upgrade to a new Ubuntu or Debian release, or to change Docker or Kubernetes, contact [Wodby support](../support.md) first.
+
+## Network access
 
 Keep Kubernetes API, kubelet, and etcd ports inaccessible from the public internet. Public application traffic normally requires ports 80 and 443, plus the documented NodePort range when an application exposes a direct service. See [UFW configuration](ufw.md).
