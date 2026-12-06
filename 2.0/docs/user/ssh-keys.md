@@ -1,5 +1,5 @@
 ---
-description: Add SSH public keys in Wodby user settings. Keys are added to the SSHD app services you can modify and are used by your development workspaces.
+description: Add SSH public keys, including post-quantum keys, in Wodby user settings. Keys reach the SSHD app services you can modify and your development workspaces.
 ---
 
 # SSH keys
@@ -29,6 +29,22 @@ The dashboard accepts the following public key types:
 - `ecdsa-sha2-nistp256`
 - `ecdsa-sha2-nistp384`
 - `ecdsa-sha2-nistp521`
+- `ssh-mldsa44-ed25519` (post-quantum)
+
+### Post-quantum keys
+
+Create a post-quantum key with OpenSSH 10.6 or newer, then add the contents of `~/.ssh/id_mldsa44_ed25519.pub`:
+
+```sh
+ssh-keygen -t mldsa44-ed25519
+```
+
+Keys created with OpenSSH's earlier experimental support use a different type name and are not accepted. Create a new
+key instead.
+
+A post-quantum key signs you in only where the SSHD service or workspace also runs OpenSSH 10.6 or newer. Elsewhere the
+key is ignored, so keep a classic key such as `ssh-ed25519` registered to keep access. To check a service, connect with
+`ssh -v` and look for the remote software version in the output.
 
 ## Key details
 
