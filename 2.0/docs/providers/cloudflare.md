@@ -54,6 +54,33 @@ the affected hostname and `/.well-known/acme-challenge/` path. Record the rule o
 challenge before changing settings. A missing event alone does not rule out Cloudflare; event availability depends on
 the product and logging.
 
+### Find a denied request
+
+A task log or notification that reports a `401` or `403` "through Cloudflare" includes a Ray ID. The response alone
+does not show whether a Cloudflare rule or the server behind Cloudflare denied the request.
+
+1. Search [Cloudflare Security Events](https://developers.cloudflare.com/waf/analytics/security-events/) for the Ray ID
+   from the task log or notification.
+2. If an event matches, such as a WAF custom or managed rule, an IP access rule or a rate limiting rule, exempt the
+   validation path from that rule as described in [Allow certificate validation](#allow-certificate-validation).
+3. If no event matches, check authentication and firewall rules on the server the domain points to. Requests to
+   `/.well-known/acme-challenge/` must reach Wodby without a login or IP allowlist.
+
+### Exclude validation from Cloudflare Access
+
+When a Cloudflare Access application protects the domain, Access sends the validation request to its login page, and
+the certificate authority cannot sign in. The task log or notification then reports a Cloudflare Access login.
+
+1. In Cloudflare Zero Trust, add a self-hosted Access application for the domain with the path
+   `.well-known/acme-challenge/*`, for example `example.com/.well-known/acme-challenge/*`.
+2. Give it a policy with the **Bypass** action that includes **Everyone**. Bypass requests are not logged by Access,
+   so limit the application to this path. See
+   [Access policies](https://developers.cloudflare.com/cloudflare-one/access-controls/policies/) and
+   [application paths](https://developers.cloudflare.com/cloudflare-one/access-controls/policies/app-paths/).
+3. Check that `https://example.com/.well-known/acme-challenge/test` opens without a login (a `404` is expected), while
+   other pages on the domain still ask you to sign in.
+4. Retry the certificate in Wodby or wait for the next scheduled attempt.
+
 ### Allow certificate validation
 
 1. Ask the person managing the Cloudflare zone to review the matching event.
