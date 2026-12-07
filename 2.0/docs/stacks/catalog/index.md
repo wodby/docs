@@ -58,9 +58,10 @@ storage, and defaults. Browse all available stacks in the [Wodby stack catalog](
 [RustDesk Server](rustdesk/index.md), [Open WebUI](open-webui/index.md), [OpenClaw](openclaw/index.md),
 [T3 Code](t3code/index.md)
 
-## Identity and access
+## Identity, access and secrets
 
-[authentik](authentik/index.md), [Keycloak](keycloak/index.md) ([buildable](keycloak-buildable/index.md))
+[authentik](authentik/index.md), [Keycloak](keycloak/index.md) ([buildable](keycloak-buildable/index.md)),
+[OpenBao](openbao/index.md)
 
 ## AI inference
 
