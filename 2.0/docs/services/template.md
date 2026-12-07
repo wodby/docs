@@ -1229,7 +1229,7 @@ Each item supports:
 Type: `array`.
 
 Service tokens. Each token must define either a fixed value or a generated value. Stack-wide and stack-service tokens
-can override service tokens with the same name and environment type.
+can override service tokens with the same name and environment type. A service can declare at most 50 tokens.
 
 Each item supports:
 
@@ -1247,7 +1247,8 @@ Generated tokens are always treated as secrets. Exactly one of `value` or `gener
 Type: `array`.
 
 Stable asymmetric key pairs generated for an app service. Use these for application signing protocols such as OpenID
-Connect; use `certs` instead when the application needs an X.509 certificate or CA bundle.
+Connect; use `certs` instead when the application needs an X.509 certificate or CA bundle. A service can declare at
+most 5 keys.
 
 Each item supports:
 
@@ -1439,13 +1440,13 @@ For the deployment contract, defaults, and import-time rendering checks, see
 
 Type: `array`.
 
-Self-signed certificates generated for the service.
+Self-signed certificates generated for the service. A service can declare at most 5 certificates.
 
 Each item supports:
 
 - `name`: required certificate name.
 - `days`: required lifetime in days. Allowed range: `365` to `36500`.
-- `dns`: optional subject names.
+- `dns`: optional subject names. At most 10 names, each up to 253 characters.
 - `key`: required key configuration.
 - `helm`: required Helm mapping for the generated certificate.
 
