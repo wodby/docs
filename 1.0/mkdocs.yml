@@ -21,9 +21,6 @@ extra:
     link: https://slack.wodby.com
   - icon: fontawesome/brands/discord
     link: https://discord.wodby.com/wodbycloud
-  analytics:
-    provider: google
-    property: G-SQ2VLFFRNC
 
 theme:
   logo: assets/images/wodby1-logo.svg
@@ -62,7 +59,7 @@ hooks:
   - ../scripts/page_titles.py
 
 extra_css: ["assets/wodby.css"]
-extra_javascript: ["assets/intercom.js"]
+extra_javascript: ["assets/analytics.js", "assets/intercom.js"]
 
 markdown_extensions:
 - codehilite
