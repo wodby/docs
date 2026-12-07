@@ -375,10 +375,11 @@ nav:
               - Open WebUI: stacks/catalog/open-webui/index.md
               - OpenClaw: stacks/catalog/openclaw/index.md
               - T3 Code: stacks/catalog/t3code/index.md
-          - Identity and access:
+          - Identity, access and secrets:
               - authentik: stacks/catalog/authentik/index.md
               - Keycloak: stacks/catalog/keycloak/index.md
               - Keycloak (buildable): stacks/catalog/keycloak-buildable/index.md
+              - OpenBao: stacks/catalog/openbao/index.md
           - AI inference:
               - vLLM: stacks/catalog/vllm/index.md
           - Observability:
