@@ -6,7 +6,7 @@ site_url: https://wodby.com/docs/1.0
 repo_name: wodby/docs
 repo_url: https://github.com/wodby/docs
 
-copyright: Wodby, Inc.
+copyright: Wodby, Inc. · <a href="#cookie-settings" data-wodby-cookie-settings>Cookie settings</a>
 
 extra:
   generator: false
