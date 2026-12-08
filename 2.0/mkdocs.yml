@@ -377,6 +377,7 @@ nav:
               - Keycloak: stacks/catalog/keycloak/index.md
               - Keycloak (buildable): stacks/catalog/keycloak-buildable/index.md
               - OpenBao: stacks/catalog/openbao/index.md
+              - Vault: stacks/catalog/vault/index.md
           - AI inference:
               - vLLM: stacks/catalog/vllm/index.md
           - Observability:

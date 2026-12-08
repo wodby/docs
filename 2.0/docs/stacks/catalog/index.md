@@ -61,7 +61,7 @@ storage, and defaults. Browse all available stacks in the [Wodby stack catalog](
 ## Identity, access and secrets
 
 [authentik](authentik/index.md), [Keycloak](keycloak/index.md) ([buildable](keycloak-buildable/index.md)),
-[OpenBao](openbao/index.md)
+[OpenBao](openbao/index.md), [Vault](vault/index.md)
 
 ## AI inference
 
