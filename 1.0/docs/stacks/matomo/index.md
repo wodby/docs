@@ -83,6 +83,11 @@ By default we run the following cron command from [crond container](#crond) ever
 
 This changelog is for Matomo stack on Wodby, to see image changes see tags description on [repository page](https://github.com/wodby/matomo/releases).
 
+### 1.5.0
+
+- ⭐️ Added Matomo 6.0.0 on PHP 8.4, the default for new apps. Matomo 5 stays available as Matomo's long-term support version
+- 📜 Switching an app from Matomo 5 to 6 updates its files and database on the next deployment. Back up the database first: the update can't be undone by switching back. Matomo 6 removes the SEO plugin, turns on Tracking Spam Prevention and no longer ships `misc/cron/archive.sh`, so custom cron jobs must run `console core:archive`. See the [Matomo changelog](https://matomo.org/changelog/) for other changes
+
 ### 1.4.23
 
 - Matomo PHP runtime:
