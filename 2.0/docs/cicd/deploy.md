@@ -11,6 +11,10 @@ Use `wodby ci deploy [SERVICE]...` to deploy previously pushed images. If you do
 Each CI deployment is associated with the Wodby build created during `wodby ci init`. You can review the deployment
 history, including failed deployments, from `Apps > [App] > [Environment] > CI/CD > Deploys`.
 
+If a service being deployed is missing a required setting, `wodby ci deploy` fails with an error that names the
+missing settings, and nothing is deployed. Set them in the app service settings and rerun the CI job. See
+[app deploys](../apps/deploys.md) for details.
+
 CI-triggered deployments use the same [rollback behavior](../apps/deploys.md#deployment-rollback) as manual deployments.
 
 ## Pre-deployment scripts

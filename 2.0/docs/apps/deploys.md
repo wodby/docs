@@ -1,5 +1,5 @@
 ---
-description: Deploy all or selected services of an app environment. Covers service ordering, automatic rollback, queueing, first deployments and redeployments.
+description: Deploy all or selected services of an app environment. Covers service ordering, required settings, rollback, queueing, first deployments and redeploys.
 ---
 
 # Application deployments
@@ -13,11 +13,21 @@ Deployments use automatic rollback by default. Rollback is best-effort and appli
 
 Every deployment is associated with a specific stack revision of the app environment.
 
-When a deployment starts, Wodby checks app-service configuration and writes relevant issues to the deployment task as
-warnings instead of rejecting the deployment. A full deployment reports issues from all enabled services. A partial
-deployment reports issues for its selected services, together with any environment-wide issues. Review these warnings:
-the deployment continues, but an affected workload may not operate correctly until its required build source, external
-database, integration, linked setting, or other required setting is configured.
+Wodby refuses to deploy an app service that has a required setting without a value, or a required linked setting that
+is not linked. This keeps the running version in place instead of replacing it with one that starts without those
+settings, for example after a stack upgrade reset them. The error names each affected service and setting:
+
+```
+Cannot deploy Production because required settings are not set: API (Public URL, Mail sender address). Set them in the app service settings and deploy again.
+```
+
+Set the missing values in the app service settings, then deploy again. A full deployment checks all enabled services;
+a partial deployment checks only the services it deploys. The first deployment of a new environment is not refused.
+
+Other configuration gaps, such as a missing build source, external database or integration, do not stop a deployment.
+Wodby writes them to the deployment task as warnings. A full deployment reports gaps from all enabled services; a partial
+deployment reports gaps for its selected services, together with any environment-wide ones. The deployment continues,
+but an affected workload may not work correctly until it is configured.
 
 Deployments are usually triggered in the following ways:
 
