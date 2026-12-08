@@ -132,6 +132,23 @@ Client versions and organization policies can affect available features.
 
     Save the file, restart Claude Desktop, and approve the Wodby browser authorization when prompted.
 
+<span id="antigravity"></span>
+
+??? note "Antigravity"
+
+    Install the Wodby plugin with the [Antigravity CLI](https://antigravity.google/docs/getting-started/). The plugin
+    adds the Wodby MCP server and the [Wodby skills](../agents/skills.md):
+
+    ```bash
+    agy plugin install https://github.com/wodby/antigravity-plugin
+    ```
+
+    Then sign in: run `agy`, open `/plugin`, expand **wodby** under **Installed**, and choose **Sign in**. Review the
+    organization and scopes in browser consent. Check the plugin with `agy plugin list`.
+
+    The plugin connects to the same endpoint as other clients, so you don't need to configure MCP separately. See
+    [Antigravity plugins](https://antigravity.google/docs/plugins/).
+
 <span id="opencode"></span>
 
 ??? note "OpenCode"
