@@ -55,7 +55,8 @@ features unavailable on the connected server.
     `SKILL.md` files, and a downloadable archive. Download the archive linked from that index, inspect it, and extract it.
     Load it using your host's supported local-plugin or skill installation mechanism. It contains portable skill
     directories, a Codex-compatible plugin manifest, and HTTP MCP configuration; not every client accepts that plugin
-    format. Configure MCP separately when necessary.
+    format. Configure MCP separately when necessary. In Antigravity, install the
+    [Wodby plugin](../dev/mcp.md#antigravity) instead; it contains the same skills and the MCP configuration.
 
     Install from one source to avoid conflicting copies. Installing files neither connects an account nor authorizes
     operations. If the client cannot install skills, use `get_wodby_guidance` instead.
