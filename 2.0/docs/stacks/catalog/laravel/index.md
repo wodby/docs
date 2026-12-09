@@ -8,6 +8,9 @@ The Wodby Laravel catalog stack runs Laravel on PHP-FPM behind Nginx, with Maria
 Mailpit. A queue worker, OpenSMTPD, Gotenberg and managed databases are optional. The current services and defaults are
 documented in [`wodby/stack-laravel`](https://github.com/wodby/stack-laravel).
 
+To write the application in Go or Rust instead of PHP, use the [Laravel Go](../laravel-go/index.md) or
+[Laravel Rust](../laravel-rust/index.md) stack.
+
 ## Build and deployment
 
 Start from [Laravel on Wodby](https://github.com/wodby/laravel-boilerplate), which includes `.wodby/pipeline.yml`, or

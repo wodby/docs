@@ -26,7 +26,7 @@ storage, and defaults. Browse all available stacks in the [Wodby stack catalog](
 ## Framework stacks
 
 [HTML](html/index.md), [Angular](angular/index.md), [React](react/index.md), [Vue](vue/index.md),
-[PHP](php/index.md), [Laravel](laravel/index.md), [Symfony](symfony/index.md), [Python](python/index.md),
+[PHP](php/index.md), [Laravel](laravel/index.md) ([Go](laravel-go/index.md), [Rust](laravel-rust/index.md)), [Symfony](symfony/index.md), [Python](python/index.md),
 [Django](django/index.md), [FastAPI](fastapi/index.md), [Flask](flask/index.md), [Ruby](ruby/index.md),
 [Rails](rails/index.md), [Go](go/index.md), [Rust](rust/index.md), [Java](java/index.md),
 [Spring Boot](spring-boot/index.md), [Kotlin](kotlin/index.md), [ASP.NET Core](aspnetcore/index.md),
