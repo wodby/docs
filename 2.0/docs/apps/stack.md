@@ -188,6 +188,25 @@ When a stack upgrade leaves unresolved service configuration, Wodby skips the au
 Finish the reported configuration before deploying when possible. If you start a deployment before resolving the
 issues, Wodby allows it to proceed and records the relevant issues as warnings in the deployment task.
 
+### When changed services are deployed
+
+`Deploy changed services` decides when auto-upgrade deploys the app services that a stack upgrade changes:
+
+- `Right after the upgrade` (default): Wodby deploys the changed services as soon as the upgrade is applied.
+- `With the next deployment`: Wodby applies the upgrade but does not deploy it. Your next deployment of a new build,
+  for example from a CI push, also deploys the changed services that keep no data. Databases and other services that
+  keep data are never deployed together with a code change: they wait for a deployment you start yourself.
+
+With the next deployment, whatever is still waiting after the number of days set in `Deploy what still waits after`
+(7 by default, 1 to 30) is deployed by the next automatic upgrade, inside the automation time window when one is set.
+Later stack upgrades do not move this date. While changes wait, `Stack > Operations` shows the date, and the
+auto-upgrade notification says that the changes were not deployed yet.
+
+`Rebuild affected services before deploying` is selected by default. Clear it to keep running each changed service's
+last deployed build until its next build, the same as a [manual upgrade without
+rebuild](#deploy-without-rebuilding). A service whose runtime version the upgrade changes, for example from PHP 8.3 to
+PHP 8.4, is still built before it is deployed.
+
 ### Update versions to default
 
 By default, Wodby keeps existing app-service versions during upgrade. Enable `Versions` when you want top-level app

@@ -114,6 +114,7 @@ one version mode: semantic-version updates, non-semver updates, or revision upda
 | Option | Effect |
 | --- | --- |
 | Update stateless only | Update only services whose target manifests have no database, StatefulSet workloads, or owned persistent volumes. |
+| Patches for stateful | Update stateless services as the policy allows, and services that keep data only to a newer patch release of the version they run, when the policy allows patch updates. In revision mode, services that keep data move only to a new revision of the same version. Services that keep data and use non-semver versions are not updated. |
 | Update all services | Allow stateful and stateless services. Use this only when the stack can accept automatic stateful-service changes. |
 | Semantic-version updates | Update only when the target service version is a stable semantic version. If the current service version is also semantic-version compatible, the target must be newer. If the current version is not semantic-version compatible, Wodby allows the first move to a stable semantic-version target. |
 | Non-semver updates | Update only when the target service version is non-empty, non-semver, and different from the current service version. |
