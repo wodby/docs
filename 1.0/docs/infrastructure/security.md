@@ -1,5 +1,5 @@
 ---
-description: How to keep a Wodby 1 server's operating system up to date, which components Wodby updates, which ports to keep closed to the public internet, and how Wodby support signs in to your server.
+description: Keep a Wodby 1 server's operating system up to date, know which ports to keep closed, and see how Wodby support signs in to your server.
 ---
 
 # Server security
