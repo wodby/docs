@@ -293,7 +293,7 @@ If multiple SSO providers match the same account, choose the organization first 
 
 If an invited user accepts an organization invitation through SSO, the email returned by the identity provider must match the invitation email. When the SSO provider uses verified domains (all OIDC, Google Workspace, and SAML 2.0 providers, as well as GitHub Organization providers with domains configured), that email address must also match one of the provider's verified domains.
 
-Users invited with an email address outside the provider's verified domains cannot accept the invitation through that SSO provider. They can accept the invitation using another sign-in method (such as email/password, GitHub, or Google sign-in), or an organization owner can add and verify their email domain for the provider.
+Users invited with an email address outside the provider's verified domains cannot accept the invitation through that SSO provider. They can accept the invitation using another sign-in method (such as email/password, GitHub, or Google sign-in), or, if the domain belongs to your organization, an organization owner can add and verify it for the provider.
 
 If Just-in-Time provisioning is enabled, a user whose identity matches the SSO provider rules can be created automatically and added as an organization `Member`.
 
