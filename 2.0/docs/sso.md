@@ -70,6 +70,8 @@ OIDC, Google Workspace, and SAML 2.0 providers require at least one email domain
 
 GitHub Organization providers can be configured without domains. If domains are added to a GitHub Organization provider, Wodby also enforces email-domain matching and those domains must be verified.
 
+When a provider uses verified domains, every SSO sign-in through that provider, including accepting an organization invitation via SSO, requires an email address matching one of those verified domains.
+
 A domain can be configured for only one SSO provider in the same organization. After a domain is verified, it cannot be verified for another organization.
 
 After saving a provider with domains, Wodby shows a DNS `TXT` record for each domain. Add the exact record name, type, and value in your DNS provider.
@@ -289,7 +291,9 @@ If multiple SSO providers match the same account, choose the organization first 
 
 ## Invitations and Just-in-Time provisioning
 
-If an invited user signs in with SSO, the email returned by the identity provider must match the invitation email.
+If an invited user accepts an organization invitation through SSO, the email returned by the identity provider must match the invitation email. When the SSO provider uses verified domains (all OIDC, Google Workspace, and SAML 2.0 providers, as well as GitHub Organization providers with domains configured), that email address must also match one of the provider's verified domains.
+
+Users invited with an email address outside the provider's verified domains cannot accept the invitation through that SSO provider. They can accept the invitation using another sign-in method (such as email/password, GitHub, or Google sign-in), or an organization owner can add and verify their email domain for the provider.
 
 If Just-in-Time provisioning is enabled, a user whose identity matches the SSO provider rules can be created automatically and added as an organization `Member`.
 
