@@ -1,5 +1,5 @@
 ---
-description: How to keep a Wodby 1 server's operating system up to date, which components Wodby updates, and which ports to keep closed to the public internet.
+description: How to keep a Wodby 1 server's operating system up to date, which components Wodby updates, which ports to keep closed to the public internet, and how Wodby support signs in to your server.
 ---
 
 # Server security
@@ -65,3 +65,15 @@ Wodby never reboots your server. Avoid updating or rebooting while a deployment 
 ## Network access
 
 Keep Kubernetes API, kubelet, and etcd ports inaccessible from the public internet. Public application traffic normally requires ports 80 and 443, plus the documented NodePort range when an application exposes a direct service. See [UFW configuration](ufw.md).
+
+## Wodby support access
+
+Wodby support can sign in to your server as root over SSH to investigate a problem or repair the infrastructure. Each sign-in uses a short-lived certificate that works only on your server, for at most four hours.
+
+Every certificate issued for your server appears in the server's task history as **Wodby support SSH access**. The task shows who from Wodby support requested it, why, and until when it is valid. It also shows the certificate's serial number, which your server's SSH log records with every sign-in that uses it.
+
+To allow this, Wodby adds its certificate authority to your server's SSH settings: the files in `/etc/ssh/wodby` and a section of the SSH configuration marked `Wodby support access`. Your own keys and other SSH settings stay as they are. On AWS Lightsail, browser-based SSH keeps working.
+
+Don't edit or remove these settings. Without them, Wodby support can't sign in to help you. If your firewall allows SSH only from your own addresses, Wodby support may ask you for access when needed.
+
+Servers connected earlier have a Wodby SSH key in root's authorized keys. Wodby removes it once certificate access works on the server.

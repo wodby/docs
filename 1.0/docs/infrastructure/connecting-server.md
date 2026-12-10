@@ -69,7 +69,7 @@ To uninstall Wodby infrastructure, execute this command as root:
 wodby uninstall
 ```
 
-On Infrastructure 7 this removes the kubeadm cluster, installer-owned Kubernetes and Docker packages, CNI state, system units, and the Wodby SSH key. It preserves application and runtime data under `/srv/wodby`, `/var/lib/docker`, and `/var/lib/containerd`.
+On Infrastructure 7 this removes the kubeadm cluster, installer-owned Kubernetes and Docker packages, CNI state, system units, and Wodby's SSH access: the [support access](security.md#wodby-support-access) settings and the Wodby SSH key that older installers added. It preserves application and runtime data under `/srv/wodby`, `/var/lib/docker`, and `/var/lib/containerd`.
 
 !!! danger "Applications will stop"
     Uninstalling removes the runtime that serves applications. Preserved data is not a runnable backup and is not deleted automatically. Take provider snapshots and application backups before uninstalling a server that contains important data.
