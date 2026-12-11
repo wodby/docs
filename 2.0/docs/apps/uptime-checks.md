@@ -1,11 +1,12 @@
 ---
-description: Wodby checks custom domains from outside once a minute and alerts you when one stops answering. Learn what counts as down, settings, alerts and billing.
+description: Wodby checks custom domains from outside once a minute and alerts you when one stops answering. Learn what counts as down, settings, recipients and billing.
 ---
 
 # Uptime checks
 
 Wodby requests your custom domains once a minute from outside Wodby. If a domain stops answering, Wodby records a task
-on the app environment and emails your organization admins. It does the same when the domain comes back.
+on the app environment and emails your organization's owners and admins, or the
+[recipients you choose](#choose-who-receives-alerts). It does the same when the domain comes back.
 
 Uptime checks are available on paid plans. You don't need to set anything up: a check starts automatically once a
 domain has resolved.
@@ -122,20 +123,52 @@ Each outage and recovery appears as an automatic task on the app environment, wi
 `Domain example.com is down` or `Domain example.com recovered`. You can find these tasks in the app's
 [task list](tasks.md). The down task's log shows why the check failed.
 
-Wodby also emails organization admins about each outage and recovery. Each admin can turn these emails off for
-themselves with the `Custom domain outages and recoveries` setting in their
+Wodby also emails your organization's owners and admins, or the [recipients you choose](#choose-who-receives-alerts),
+about each outage and recovery. Members can turn these emails off for themselves with the
+`Custom domain outages and recoveries` setting in their
 [notification settings](../user/notifications.md#custom-domain-outage-notifications). Tasks are recorded either way.
 
 A domain that keeps going down and coming back sends at most one down email per 30 minutes. If an outage ends before
 its down email is due, Wodby sends no email about it. You only get a recovery email for an outage you were emailed
 about.
 
+## Choose who receives alerts
+
+By default, uptime emails go to your organization's owners and admins. You can send them to other members, or to email
+addresses outside your organization such as a team's on-call address.
+
+1. Open `Organization > Settings > Alerts` and select **Add destination**. Choose a member, or enter an email address
+   with an optional name.
+2. Under **Uptime alert recipients** on the same tab, choose who receives uptime emails, then select **Save**.
+
+To send one domain's emails to different people, open the domain in `Organization > Uptime` and choose them in its
+**Alert recipients** card. Select **Use the organization's recipients** to go back.
+
+Who receives an email:
+
+- A domain with its own recipients sends to them.
+- Any other domain sends to the organization's recipients, or to the owners and admins if none are chosen.
+- An email about several domains goes to the recipients of each of them.
+
+An email address must be confirmed before it receives alerts. Wodby sends it a confirmation email when you add it, and
+the link in it works for 7 days. Every alert sent to the address has a link to stop alerts to it. To send it alerts
+again, select **Resend confirmation** on the Alerts tab.
+
+Members receive alerts at their primary email address, and their own notification setting still applies. A member who
+leaves the organization stops receiving them.
+
+Organization owners and admins add and remove destinations and choose the organization's recipients. A domain's
+recipients can be changed by members who can change its app environment. An organization can have up to 20
+destinations.
+
+The API manages the same with `/v1/alert-destinations` and `/v1/alert-recipients`.
+
 ## Domains down for 7 days
 
-After a domain has been down for 7 days, Wodby checks it once an hour and sends admins one email about it. If the
+After a domain has been down for 7 days, Wodby checks it once an hour and sends one email about it. If the
 domain no longer points to Wodby, switch off its check or remove the domain.
 
-If the domain comes back, one passing check ends the outage, Wodby emails admins, and checks return to once a minute.
+If the domain comes back, one passing check ends the outage, Wodby sends an email, and checks return to once a minute.
 
 ## When checks don't run
 
