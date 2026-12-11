@@ -116,9 +116,10 @@ certificate expires. Each stage is sent once for a certificate's current expirat
 
 ## Custom domain outage notifications
 
-The `Custom domain outages and recoveries` setting controls the emails organization admins receive from
-[uptime checks](../apps/uptime-checks.md#outage-and-recovery-alerts): when a custom domain goes down or comes back, and
-when it has been down for 7 days. Turning it off doesn't stop the checks or their tasks.
+The `Custom domain outages and recoveries` setting controls the emails you receive from
+[uptime checks](../apps/uptime-checks.md#outage-and-recovery-alerts) as an organization owner or admin, or as a member
+[chosen to receive them](../apps/uptime-checks.md#choose-who-receives-alerts): when a custom domain goes down or comes
+back, and when it has been down for 7 days. Turning it off doesn't stop the checks or their tasks.
 
 ## Weekly organization report
 
