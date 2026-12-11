@@ -103,7 +103,7 @@ Switching a check back on requires a paid plan. Beyond the included 10, it becom
 
 ## See all checks
 
-`Organization > Uptime` lists every checked domain in the environments you can access, with:
+`Organization > Uptime > Domains` lists every checked domain in the environments you can access, with:
 
 - its status and latest result
 - its uptime over the last 30 days
@@ -137,12 +137,12 @@ about.
 By default, uptime emails go to your organization's owners and admins. You can send them to other members, or to email
 addresses outside your organization such as a team's on-call address.
 
-1. Open `Organization > Settings > Alerts` and select **Add destination**. Choose a member, or enter an email address
+1. Open `Organization > Uptime > Alerts` and select **Add destination**. Choose a member, or enter an email address
    with an optional name.
 2. Under **Uptime alert recipients** on the same tab, choose who receives uptime emails, then select **Save**.
 
-To send one domain's emails to different people, open the domain in `Organization > Uptime` and choose them in its
-**Alert recipients** card. Select **Use the organization's recipients** to go back.
+To send one domain's emails to different people, open the domain in `Organization > Uptime > Domains` and choose them
+in its **Alert recipients** card. Select **Use the organization's recipients** to go back.
 
 Who receives an email:
 
