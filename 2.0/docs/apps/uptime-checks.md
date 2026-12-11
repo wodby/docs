@@ -137,29 +137,28 @@ about.
 By default, uptime emails go to your organization's owners and admins. You can send them to other members, or to email
 addresses outside your organization such as a team's on-call address.
 
-1. Open `Organization > Uptime > Alerts` and select **Add destination**. Choose a member, or enter an email address
+1. Open `Organization > Uptime > Recipients` and select **Add recipient**. Choose a member, or enter an email address
    with an optional name.
-2. Under **Uptime alert recipients** on the same tab, choose who receives uptime emails, then select **Save**.
+2. Under **Default recipients** on the same tab, choose who receives uptime emails, then select **Save**.
 
 To send one domain's emails to different people, open the domain in `Organization > Uptime > Domains` and choose them
-in its **Alert recipients** card. Select **Use the organization's recipients** to go back.
+in its **Recipients** card. Select **Use the default recipients** to go back.
 
 Who receives an email:
 
 - A domain with its own recipients sends to them.
-- Any other domain sends to the organization's recipients, or to the owners and admins if none are chosen.
+- Any other domain sends to the default recipients, or to the owners and admins if none are chosen.
 - An email about several domains goes to the recipients of each of them.
 
 An email address must be confirmed before it receives alerts. Wodby sends it a confirmation email when you add it, and
 the link in it works for 7 days. Every alert sent to the address has a link to stop alerts to it. To send it alerts
-again, select **Resend confirmation** on the Alerts tab.
+again, select **Resend confirmation** on the Recipients tab.
 
 Members receive alerts at their primary email address, and their own notification setting still applies. A member who
 leaves the organization stops receiving them.
 
-Organization owners and admins add and remove destinations and choose the organization's recipients. A domain's
-recipients can be changed by members who can change its app environment. An organization can have up to 20
-destinations.
+Organization owners and admins add and remove recipients and choose the default recipients. A domain's recipients can
+be changed by members who can change its app environment. An organization can have up to 20 recipients.
 
 The API manages the same with `/v1/alert-destinations` and `/v1/alert-recipients`.
 
