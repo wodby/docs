@@ -1,6 +1,6 @@
 This project uses [træfik](https://docs.traefik.io) to route traffic to different containers. Træfik is a modern HTTP reverse proxy and load balancer made to deploy microservices with ease. To understand the basics of Traefik it is suggested to check Træfik's documentation page: https://docs.traefik.io/
 
-<img src="https://docs.traefik.io/assets/img/traefik-architecture.png" />
+<img src="https://docs.traefik.io/assets/img/traefik-architecture.png" alt="Traefik multi-domain reverse proxy architecture diagram" />
 
 Image: Multi-domain set-up example
 (Source: traefik.io)

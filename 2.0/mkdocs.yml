@@ -1,5 +1,5 @@
 site_name: Wodby 2 documentation
-site_description: Wodby 2 Documentation
+site_description: "Wodby 2 documentation: deploy and operate applications with maintained Kubernetes stacks, CI/CD, backups, and MCP tools for coding agents."
 site_author: Wodby, Inc.
 site_url: https://wodby.com/docs/2.0
 
