@@ -106,6 +106,29 @@ class PageDescriptionTests(unittest.TestCase):
                 problems.append(f"{name}: description contains Markdown")
         self.assertEqual(problems, [])
 
+    def test_site_descriptions_have_valid_length(self):
+        for version in SITES:
+            config_text = (ROOT / version / "mkdocs.yml").read_text(encoding="utf-8")
+            match = re.search(r"^site_description:\s*(.+)$", config_text, re.M)
+            self.assertIsNotNone(match, f"{version}/mkdocs.yml is missing site_description")
+            value = match.group(1).strip().strip("\"'")
+            self.assertGreaterEqual(len(value), descriptions.MIN_LENGTH, f"{version} site_description is too short")
+            self.assertLessEqual(len(value), descriptions.MAX_LENGTH, f"{version} site_description is too long")
+
+    def test_html_images_have_alt_attributes(self):
+        missing = []
+        for version in SITES:
+            for folder in ("docs", "includes"):
+                base = ROOT / version / folder
+                if not base.exists():
+                    continue
+                for path in sorted(base.rglob("*.md")):
+                    text = path.read_text(encoding="utf-8", errors="ignore")
+                    for match in re.finditer(r"<img\b[^>]*>", text, re.I):
+                        if not re.search(r"\balt\s*=", match.group(0), re.I):
+                            missing.append(f"{path.relative_to(ROOT)}: {match.group(0)}")
+        self.assertEqual(missing, [])
+
 
 if __name__ == "__main__":
     unittest.main()
