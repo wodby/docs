@@ -83,6 +83,13 @@ By default we run the following cron command from [crond container](#crond) ever
 
 This changelog is for Matomo stack on Wodby, to see image changes see tags description on [repository page](https://github.com/wodby/matomo/releases).
 
+### 1.5.1
+
+- ⬆️ Nginx 1.31.11, 1.30.9
+- 📜 MariaDB also accepts the official image's `MARIADB_` variables, such as `MARIADB_ROOT_PASSWORD`, alongside the `MYSQL_` ones. When both are set, the `MARIADB_` one is used
+- ⬆️ Adminer 6.3.2 with the PHP 8.5.14 security fixes
+- 🏔️ Alpine security updates for MariaDB, Nginx and OpenSMTPD, including OpenSSL security fixes
+
 ### 1.5.0
 
 - ⭐️ Added Matomo 6.0.0 on PHP 8.4, the default for new apps. Matomo 5 stays available as Matomo's long-term support version

@@ -34,6 +34,12 @@ By default, we run the following cron command from [crond container](#crond) eve
 
 This changelog is for Cachet stack on Wodby, to see image changes see tags description on [repository page](https://github.com/wodby/cachet/releases).
 
+### 3.1.10
+
+- ⬆️ Nginx 1.31.11, 1.30.9
+- ⬆️ Adminer 6.3.2 with the PHP 8.5.14 security fixes
+- 🏔️ Alpine security updates for Nginx, including OpenSSL security fixes
+
 ### 3.1.9
 
 ⬆️ PHP 8.4.28 with [security fixes](https://www.php.net/ChangeLog-8.php#8.4.28) in Adminer

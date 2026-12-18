@@ -81,6 +81,10 @@ Solr path: /solr/[NAME OF YOUR CORE]
 
 This changelog is for Solr for Drupal stack on Wodby, to see image changes see tags description on [repository page](https://github.com/wodby/solr/releases).
 
+### 2.7.7
+
+⬆️ Java runtime 21.0.13.1 for Solr 9, fixing CVE-2026-114938
+
 ### 2.7.6
 
 ⬆️ Solr 9.11.0
