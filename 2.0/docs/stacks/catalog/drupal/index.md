@@ -66,7 +66,7 @@ running container.
 
 ## Cron and application actions
 
-The Drupal PHP service defines an hourly Drush cron schedule using the app environment's primary URL. You can change the
+The Drupal PHP service defines a daily Drush cron schedule using the app environment's primary URL. You can change the
 schedule or run it manually from the app environment's [Cron](../../../apps/cron.md) page.
 
 The service also exposes actions to:
