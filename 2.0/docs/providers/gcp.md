@@ -1,5 +1,5 @@
 ---
-description: Connect Google Cloud to Wodby to create GKE clusters and Cloud SQL databases and to store backups in Cloud Storage. Two authentication methods.
+description: Connect Google Cloud to Wodby for GKE clusters, Cloud SQL databases, Cloud Storage backups and Secret Manager. Two authentication methods.
 ---
 
 # Google Cloud Platform provider
@@ -69,3 +69,22 @@ Wodby provides a native integration with Google Cloud Storage. You can use it to
   `storage.buckets.list`. OAuth integrations request bucket listing for this convenience
 - Supported storage classes: `STANDARD`, `NEARLINE`, `COLDLINE`, `ARCHIVE`
 - The storage class override is optional. If you leave it empty, the bucket's default storage class will be used
+
+## Secret Manager
+
+A Google Cloud integration can be a [secret store](secret-store.md): app environments read environment variables
+from Secret Manager in the integration's project. It needs an integration connected with a service account key; an
+integration connected with OAuth can't be a secret store.
+
+- Enable the Secret Manager API in the project.
+- Grant the service account Secret Manager Secret Accessor (`roles/secretmanager.secretAccessor`) on the secrets your
+  app environments read.
+- Add Secret Manager Viewer (`roles/secretmanager.viewer`) so Wodby can check access when you test the integration's
+  permissions.
+
+| Field | Value |
+| --- | --- |
+| Key | The secret's name, such as `db-credentials` |
+| Property | Optional. One key of a JSON secret, such as `password`. Leave it empty to read the whole value |
+
+Wodby reads the secret's latest version.

@@ -21,6 +21,7 @@ Environment variables can come from several layers:
 | Stack service | Defaults for one service in a stack revision |
 | Variable integration | Reusable provider credentials and configuration attached to a stack or app service |
 | App service | Overrides for one service in one app environment |
+| Secret store | Values an app-service variable reads from the app environment's secret store |
 
 Configure app-service variables from
 `Apps > [App] > [Environment] > Stack > App services > [Service] > Configuration > Variables`. Configure reusable
@@ -76,6 +77,14 @@ mark those destination environment variables as secret explicitly.
 
 Variable integrations are useful when the same credentials or configuration must be reused across services, apps, or
 environments. See [Variable integrations](../integrations/variable.md).
+
+## Secret stores
+
+An app-service variable can read its value from the app environment's secret store, such as AWS Secrets Manager,
+Google Cloud Secret Manager, 1Password, Vault, OpenBao or Azure Key Vault, instead of keeping it in Wodby. Choose the
+store in the environment's settings, then set **Value from** to the store and enter the key in the variable form. These
+variables are runtime only, and every deployment reads their current values. See
+[Secret store providers](../providers/secret-store.md).
 
 ## System environment variables
 
@@ -148,3 +157,4 @@ they are updated to use the native Wodby 2 variables.
 - [Stack configuration](../stacks/configuration.md)
 - [Service template environment variables](../services/template.md#environment-variable-object)
 - [Variable integrations](../integrations/variable.md)
+- [Secret store providers](../providers/secret-store.md)
