@@ -7,6 +7,8 @@ description: Connect Drupal to SolrCloud in the Wodby Drupal catalog stack. Enab
 The Wodby Drupal catalog stack supports SolrCloud with ZooKeeper. Both the `solr` and `zookeeper` stack services are
 disabled by default, so enable both services and deploy them before configuring Drupal.
 
+This guide applies to Drupal 10 and Drupal 11. Search API Solr does not support Drupal 12 yet.
+
 Solr creates a collection named `default` with its generic `_default` configset. Drupal's Search API Solr module must
 replace that configset before the collection can index Drupal content.
 
