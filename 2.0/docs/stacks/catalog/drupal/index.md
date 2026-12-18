@@ -1,15 +1,28 @@
 ---
-description: Deploy Drupal 10 or Drupal 11 on Wodby with the Drupal catalog stack. Start from the Drupal CMS or Vanilla Drupal boilerplate or connect your repository.
+description: Deploy Drupal 10, 11 or 12 on Wodby with the Drupal catalog stack. Start from the Drupal CMS or Vanilla Drupal boilerplate or connect your repository.
 ---
 
 # Drupal stack guide
 
-The Wodby Drupal catalog stack provides separate Drupal 10 and Drupal 11 entries. The current service composition and
-version choices are documented in [`wodby/stack-drupal`](https://github.com/wodby/stack-drupal).
+The Wodby Drupal catalog stack provides separate Drupal 10, Drupal 11 and Drupal 12 entries. The current service
+composition and version choices are documented in [`wodby/stack-drupal`](https://github.com/wodby/stack-drupal).
 
 Start with the Drupal CMS or Vanilla Drupal boilerplate offered by the stack, or connect a compatible Composer-based
 repository. The default Drupal root subdirectory is `web`; change the PHP app service's `Drupal root subdirectory`
 setting when your repository uses a different layout.
+
+## Drupal 12
+
+Drupal 12 differs from the Drupal 10 and 11 entries in these ways:
+
+- It runs on PHP 8.5, which Drupal 12 requires.
+- New apps start from the Vanilla Drupal boilerplate. The Drupal CMS boilerplate is not available for Drupal 12 yet.
+- Drush 15 runs through Drupal core's `dr` command, not `drush`. For example, run `dr cache:rebuild` and
+  `dr updatedb`. Drush commands are available only after Drupal is installed. Drush 15 is a release candidate.
+- PostgreSQL is offered in versions 18 and 19, because Drupal 12 requires PostgreSQL 18 or newer. Cloud MariaDB is
+  not offered, because Drupal 12 requires MariaDB 10.11 or newer.
+- Search API Solr does not support Drupal 12 yet, so [Solr search](solr.md) is not available for Drupal 12.
+- The Drupal Redis module supports Drupal 12 only in its 2.x beta releases.
 
 ## Install Drupal
 
