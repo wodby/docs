@@ -83,6 +83,14 @@ By default we run the following cron command from [crond container](#crond) ever
 
 This changelog is for Matomo stack on Wodby, to see image changes see tags description on [repository page](https://github.com/wodby/matomo/releases).
 
+### 1.5.2
+
+- ⬆️ Matomo 6.0.1, 5.14.4
+- Matomo PHP runtime:
+    - ⬆️ PHP 8.4.29 (Matomo 6) and 8.2.37 (Matomo 5) with [security fixes](https://www.php.net/ChangeLog-8.php#8.4.29), including three critical ones: a MySQL string escaping bypass with the gb18030 character set (CVE-2026-151070), a shell argument escaping bypass under legacy multibyte locales (CVE-2026-128988), and shared JIT memory corruption when a worker stops during JIT compilation (CVE-2026-150691)
+- 📜 Updating Matomo 5 now removes files of the old release from Matomo's core, libraries and bundled plugins, as Matomo's own updater does. Marketplace plugins and settings are kept
+- 🏔️ Alpine Linux 3.25.1 for Matomo
+
 ### 1.5.1
 
 - ⬆️ Nginx 1.31.11, 1.30.9
