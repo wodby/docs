@@ -352,6 +352,7 @@ nav:
               - Redis: stacks/catalog/redis/index.md
               - Memcached: stacks/catalog/memcached/index.md
               - RabbitMQ: stacks/catalog/rabbitmq/index.md
+              - Sockudo: stacks/catalog/sockudo/index.md
               - Distribution Registry: stacks/catalog/distribution/index.md
               - Solr: stacks/catalog/solr/index.md
               - Elasticsearch: stacks/catalog/elasticsearch/index.md

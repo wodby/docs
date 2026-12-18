@@ -46,7 +46,7 @@ storage, and defaults. Browse all available stacks in the [Wodby stack catalog](
 ## Data, messaging and search
 
 [Valkey](valkey/index.md), [Redis](redis/index.md), [Memcached](memcached/index.md), [RabbitMQ](rabbitmq/index.md),
-[Distribution Registry](distribution/index.md), [Solr](solr/index.md), [Elasticsearch](elasticsearch/index.md),
+[Sockudo](sockudo/index.md), [Distribution Registry](distribution/index.md), [Solr](solr/index.md), [Elasticsearch](elasticsearch/index.md),
 [OpenSearch](opensearch/index.md), [Meilisearch](meilisearch/index.md), [ClickHouse](clickhouse/index.md),
 [Apache Kafka](kafka/index.md), [Apache Spark](spark/index.md), [Apache Airflow](airflow/index.md),
 [ZooKeeper](zookeeper/index.md)
