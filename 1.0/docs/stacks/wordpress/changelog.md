@@ -11,6 +11,27 @@ This is the changelog for WordPress stack deployed via Wodby, for docker4wordpre
 - During MariaDB upgrade we run `mysql-check` and
 `mysql-upgrade`. This operation may take a few minutes for big databases
 
+## 6.2.19
+
+- ⬆️ Vanilla WordPress 7.2
+- PHP 8.2–8.5:
+    - ⬆️ PHP 8.5.14, 8.4.29, 8.3.38, 8.2.37 with [security fixes](https://www.php.net/ChangeLog-8.php#8.5.14), including three critical ones: a MySQL string escaping bypass with the gb18030 character set (CVE-2026-151070), a shell argument escaping bypass under legacy multibyte locales (CVE-2026-128988), and shared JIT memory corruption when a worker stops during JIT compilation (CVE-2026-150691), also in Adminer
+    - ⬆️ MongoDB extension 2.5.10, fixing credentials in error messages and logs (CVE-2026-129928), a crash on invalid client options (CVE-2026-135133) and credentials with a NUL character (CVE-2026-143881)
+    - ⬆️ SQL Server drivers 5.14.0 on PHP 8.5 and 8.4. Malformed SQL command text is now rejected with an encoding error instead of being converted with replacement characters
+    - ⬆️ OAuth extension 2.0.13 with crash and memory error fixes
+    - ⬆️ event extension 4.0.2 with crash fixes
+    - ⚠️ amqp extension 2.3.0: AMQPConnection and AMQPChannel can no longer be serialized, a TLS client certificate or key without a CA certificate is rejected, and more connection errors are thrown as AMQPConnectionException
+    - ⬆️ protobuf extension 5.37.0
+    - 🛠️ Walter 1.5.3 with Go security fixes (CVE-2026-97044, CVE-2026-97047, CVE-2026-97050)
+    - 🛠️ WP-CLI 3.0.1. It now runs within the PHP CLI memory limit, which `PHP_CLI_MEMORY_LIMIT` keeps unlimited by default
+- ⬆️ Apache 2.4.72 with security fixes, including memory corruption with HTTP/2 and host name lookups that could let an attacker run code (CVE-2026-137827)
+- ⬆️ Nginx 1.31.11, 1.30.9
+- 📜 MariaDB also accepts the official image's `MARIADB_` variables, such as `MARIADB_ROOT_PASSWORD`, alongside the `MYSQL_` ones. When both are set, the `MARIADB_` one is used
+- ⬆️ Redis 8.4.10, 8.2.13
+- ⬆️ Memcached 1.6.46
+- ⬆️ Adminer 6.3.2
+- 🏔️ Alpine Linux 3.25.1 for PHP, Apache and Memcached, and Alpine security updates for MariaDB, Nginx, OpenSMTPD and Varnish, including OpenSSL security fixes
+
 ## 6.2.18
 
 - PHP 8.2–8.5:

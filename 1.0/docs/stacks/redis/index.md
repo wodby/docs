@@ -27,6 +27,10 @@ redis://default:[redis-pass]@[node-ip]:[dynamic-node-redis-port]
 
 This changelog is for Redis stack on Wodby, to see image changes see tags description on [repository page](https://github.com/wodby/redis/releases).
 
+### 3.3.10
+
+⬆️ Redis 8.4.10, 8.2.13
+
 ### 3.3.9
 
 - ⬆️ Redis 8.4.8, 8.2.11, 7.4.12

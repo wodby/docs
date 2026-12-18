@@ -31,6 +31,12 @@ See [details](https://github.com/wodby/apache#html) about virtual host preset.
 
 This changelog is for HTML stack on Wodby, to see images changes see tags description on repository page: [nginx](https://github.com/wodby/nginx/releases) and [Apache](https://github.com/wodby/apache/releases).
 
+### 1.1.24
+
+- ⬆️ Nginx 1.31.11, 1.30.9
+- ⬆️ Apache 2.4.72 with security fixes, including memory corruption with HTTP/2 and host name lookups that could let an attacker run code (CVE-2026-137827)
+- 🏔️ Alpine Linux 3.25.1 for Apache, and Alpine security updates for Nginx, including OpenSSL security fixes
+
 ### 1.1.23
 
 - ⬆️ Nginx 1.31.9, 1.30.7 with fixes for the [nginx2root](https://xint.io/blog/nginx2root-remote-code-execution) remote code execution vulnerabilities (CVE-2026-123007, CVE-2026-123633, CVE-2026-121810, CVE-2026-123634, CVE-2026-113425) and other [security issues](https://nginx.org/en/security_advisories.html)
