@@ -469,6 +469,14 @@ nav:
       - VPN nodes:
           - Overview: providers/vpn.md
           - Tailscale: providers/tailscale.md
+      - Secret stores:
+          - Overview: providers/secret-store.md
+          - Amazon Web Services: providers/aws.md
+          - Google Cloud Platform: providers/gcp.md
+          - 1Password: providers/onepassword.md
+          - HashiCorp Vault: providers/vault.md
+          - OpenBao: providers/openbao.md
+          - Azure Key Vault: providers/azure-key-vault.md
       - Variable providers:
           - Overview: providers/variable.md
           - Custom providers: providers/custom-variable-providers.md

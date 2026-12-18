@@ -19,12 +19,13 @@ Use the directory below to jump to the type you need. Type-specific overview pag
 | SMTP | `smtp` | Relay outbound email through a provider | [SMTP providers](../providers/smtp.md) |
 | Private App Access | `application_access` | Route an app or selected HTTP endpoints through an access provider | [Private App Access providers](../providers/access.md) |
 | VPN | `vpn` | Deploy a persistent service-managed node on a private network | [VPN providers](../providers/vpn.md) |
+| Secret store | `secret_store` | Read app environment variables from a secrets manager | [Secret store providers](../providers/secret-store.md) |
 | Variable | `variable` | Reuse provider-backed environment variables across apps and stacks | [Variable integrations](variable.md) |
 
 ## Notes
 
 - Some providers support more than one type. For example, AWS can be used for Kubernetes, databases, storage, SMTP,
-  and variables, Cloudflare supports Private App Access and variables, and Tailscale supports Private App Access and
+  secret stores, and variables, Cloudflare supports Private App Access and variables, and Tailscale supports Private App Access and
   service-managed VPN nodes.
 - Type pages explain the type-level workflow. Provider pages explain the exact fields, auth methods, and exposed environment variables.
 

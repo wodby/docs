@@ -1,11 +1,11 @@
 ---
-description: Connect AWS to Wodby for EKS clusters, RDS databases, S3 backup storage, SES email relay and variables. Authentication and required IAM permissions.
+description: Connect AWS to Wodby for EKS clusters, RDS databases, S3 backups, SES email, secret stores and variables, with the IAM permissions each one needs.
 ---
 
 # Amazon Web Services provider
 
-Wodby AWS integrations can be used for EKS clusters, RDS managed databases, S3 backup storage, SES SMTP relay, and
-variables. Select only the integration kinds you need, and grant permissions for those kinds.
+Wodby AWS integrations can be used for EKS clusters, RDS managed databases, S3 backup storage, SES SMTP relay, secret
+stores, and variables. Select only the integration kinds you need, and grant permissions for those kinds.
 
 ## Auth
 
@@ -29,6 +29,8 @@ scopes should differ.
 | RDS | IAM access key pair | Attach [AmazonEC2FullAccess](https://docs.aws.amazon.com/aws-managed-policy/latest/reference/AmazonEC2FullAccess.html), [AWSCloudFormationFullAccess](https://docs.aws.amazon.com/aws-managed-policy/latest/reference/AWSCloudFormationFullAccess.html), and the [custom RDS policy](#custom-rds-policy). |
 | S3 | IAM access key pair | Use the [custom S3 backup policy](#custom-s3-backup-policy). [AmazonS3FullAccess](https://docs.aws.amazon.com/aws-managed-policy/latest/reference/AmazonS3FullAccess.html) also works, but grants more access than Wodby needs for backups. |
 | SES | IAM access key pair | The IAM user must be allowed to send through SES. See the [SES send policy](#ses-send-policy). |
+| Secrets Manager | IAM access key pair | `secretsmanager:GetSecretValue` and `secretsmanager:DescribeSecret` on the secrets app environments read. See [Secrets Manager and Parameter Store](#secrets-manager-and-parameter-store). |
+| Parameter Store | IAM access key pair | `ssm:GetParameter` on the parameters app environments read. See [Secrets Manager and Parameter Store](#secrets-manager-and-parameter-store). |
 | Variables | IAM access key pair | No AWS API permissions are required by Wodby. The integration only exposes the configured values to apps or stacks. |
 
 AWS managed policy contents are maintained by AWS and can change over time. Attach AWS managed policies by name instead
@@ -104,6 +106,26 @@ kind.
 
 You must also verify the sender identity in Amazon SES and make sure the AWS account is allowed to send to your intended
 recipients according to your SES sandbox or production sending status.
+
+## Secrets Manager and Parameter Store
+
+AWS integrations can be [secret stores](secret-store.md): app environments read environment variables from AWS
+Secrets Manager, Systems Manager Parameter Store, or both, in the integration's region. Enable the kinds you use. When
+both are enabled, each variable picks one.
+
+Grant the integration's IAM user read access only to what your app environments read:
+
+| Store | Permissions |
+| --- | --- |
+| Secrets Manager | `secretsmanager:GetSecretValue` and `secretsmanager:DescribeSecret` on the secrets, and `kms:Decrypt` on their key if it is a customer managed key. Add `secretsmanager:ListSecrets` so Wodby can check access when you test the integration's permissions. |
+| Parameter Store | `ssm:GetParameter` on the parameters, and `kms:Decrypt` on the key of `SecureString` parameters encrypted with a customer managed key. Add `ssm:DescribeParameters` so Wodby can check access when you test the integration's permissions. |
+
+| Field | Secrets Manager | Parameter Store |
+| --- | --- | --- |
+| Key | The secret's name or ARN, such as `prod/db` | The parameter's name, such as `/prod/api-key` |
+| Property | Optional. One key of a JSON secret, such as `password` | Optional. One key of a JSON value |
+
+Wodby reads the current version of the secret or parameter, decrypting `SecureString` parameters.
 
 ## Variables
 
