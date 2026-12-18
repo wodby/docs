@@ -266,7 +266,8 @@ See the [environment-variable naming and reserved-name rules](../apps/environmen
 Type: `array`.
 
 Stack-wide tokens. Tokens can either store a fixed value or generate one from a regular expression. A stack-wide token
-overrides a service-defined token with the same name and environment type.
+overrides a service-defined token with the same name and environment type. A stack can declare at most 50 stack-wide
+tokens.
 
 ### `annotations`
 
@@ -613,7 +614,8 @@ The stack override only replaces the config content or disables the config. The 
 Type: `array`.
 
 Service-specific tokens. The object shape is the same as top-level `tokens`. A service-specific token overrides both
-service-defined and stack-wide tokens with the same name and environment type.
+service-defined and stack-wide tokens with the same name and environment type. Each stack service can declare at most
+50 tokens.
 
 ### `services[].derivatives`
 
